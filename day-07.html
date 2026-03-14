@@ -1,0 +1,453 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day7 | 使用 GoLang 與資料庫進行互動 - Go into Web！</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Go into Web！</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day7--使用-golang-與資料庫進行互動"><a class="header" href="#day7--使用-golang-與資料庫進行互動">Day7 | 使用 GoLang 與資料庫進行互動</a></h1>
+<p>原文連結：<a href="https://ithelp.ithome.com.tw/articles/10234657">Day7 | 使用 GoLang 與資料庫進行互動</a></p>
+<p>要做出一個好的 Web Service，對於<code>資料庫</code>的熟悉是必須的，因此今天就來聊聊如何透過<code>golang</code>對<code>資料庫</code>進行存取。</p>
+<h2 id="先備環境"><a class="header" href="#先備環境">先備環境</a></h2>
+<h3 id="安裝-mysql"><a class="header" href="#安裝-mysql">安裝 mysql</a></h3>
+<p>在開始今天的分享前，首先要先安裝<code>mysql</code>，關於 mysql 的安裝可以參考以下連結</p>
+<ul>
+<li><a href="https://jerrynest.io/windows-mysql-installer/">Windows</a></li>
+<li><a href="https://dev.mysql.com/doc/refman/8.0/en/linux-installation.html">Linux</a></li>
+<li><a href="https://www.ioa.tw/macOS/MySQL.html">MacOS</a></li>
+<li><a href="https://myapollo.com.tw/zh-tw/docker-mysql/">Docker</a></li>
+</ul>
+<h3 id="建立使用者與資料庫"><a class="header" href="#建立使用者與資料庫">建立使用者與資料庫</a></h3>
+<p>使用<code>mysql</code>指令進入控制台後，建立一個名為<code>demo</code>的資料庫</p>
+<pre><code class="language-sql">CREATE DATABASE demo CHARACTER SET utf8 COLLATE utf8_general_ci;
+</code></pre>
+<p>建立帳號為<code>demo</code>，密碼為<code>demo123</code></p>
+<pre><code class="language-sql">GRANT ALL PRIVILEGES ON demo.* TO 'demo'@'%' IDENTIFIED BY 'demo123'  WITH GRANT OPTION;
+FLUSH PRIVILEGES;
+</code></pre>
+<h2 id="操作-mysql"><a class="header" href="#操作-mysql">操作 mysql</a></h2>
+<p>要透過程式語言操作資料庫，最常見的方法就是使用<code>driver</code>，golang 原生有提供關於 sql 的抽象介面<a href="https://golang.org/pkg/database/sql/">database/sql</a>，後來有人利用他封裝了<code>mysql</code>的 driver -<a href="https://github.com/go-sql-driver/mysql">go-sql-driver</a>，接下來我們會利用這個 package 進行練習。</p>
+<h3 id="安裝"><a class="header" href="#安裝">安裝</a></h3>
+<p>在使用 driver 之前，我們先透過<code>go get</code>的指令進行安裝</p>
+<pre><code class="language-go">go get -u github.com/go-sql-driver/mysql
+</code></pre>
+<h3 id="連線"><a class="header" href="#連線">連線</a></h3>
+<p>首先我們要先匯入<code>database/sql</code>與<code>github.com/go-sql-driver/mysql</code>，mysql driver 前面要加上<code>_</code>，原因是因為要先執行<code>init</code>方法進行 sql 註冊</p>
+<pre><code class="language-go">import (
+	"database/sql"
+	"fmt"
+	_ "github.com/go-sql-driver/mysql"
+	"time"
+)
+</code></pre>
+<p>接著我們將連線的資訊設定為常數</p>
+<pre><code class="language-csharp">const (
+	USERNAME = "demo1"
+	PASSWORD = "demo123"
+	NETWORK = "tcp"
+	SERVER = "127.0.0.1"
+	PORT = 3306
+	DATABASE = "demo"
+)
+</code></pre>
+<p>再來我們將連線字串拼湊出來</p>
+<pre><code class="language-perl">conn := fmt.Sprintf("%s:%s@%s(%s:%d)/%s",USERNAME, PASSWORD, NETWORK, SERVER, PORT, DATABASE)
+</code></pre>
+<p>之後透過<code>sql.Open</code>方法進行連線</p>
+<pre><code class="language-go">db, err := sql.Open("mysql", conn)
+if err != nil {
+    fmt.Println("開啟 MySQL 連線發生錯誤，原因為：", err)
+    return
+}
+</code></pre>
+<p>檢查資料庫是否連線正常</p>
+<pre><code class="language-go">if err := db.Ping(); err != nil {
+    fmt.Println("資料庫連線錯誤，原因為：", err.Error())
+    return
+}
+</code></pre>
+<p>最後關閉連線</p>
+<pre><code class="language-go">defer db.Close()
+</code></pre>
+<p>連線的程式最終會像是這樣</p>
+<pre><code class="language-go">package main
+
+import (
+	"database/sql"
+	"fmt"
+	_ "github.com/go-sql-driver/mysql"
+)
+
+const (
+	USERNAME = "demo1"
+	PASSWORD = "demo123"
+	NETWORK = "tcp"
+	SERVER = "127.0.0.2"
+	PORT = 3306
+	DATABASE = "demo"
+)
+
+func main() {
+	conn := fmt.Sprintf("%s:%s@%s(%s:%d)/%s",USERNAME, PASSWORD, NETWORK, SERVER, PORT, DATABASE)
+	db, err := sql.Open("mysql", conn)
+	if err != nil {
+		fmt.Println("開啟 MySQL 連線發生錯誤，原因為：", err)
+		return
+	}
+    if err := db.Ping(); err != nil {
+        fmt.Println("資料庫連線錯誤，原因為：", err.Error())
+		return
+	}
+    defer db.Close()
+}
+</code></pre>
+<p>執行以上的程式如果沒有任何錯誤出現的話，代表已經順利連線到資料庫拉～</p>
+<h3 id="執行-sql"><a class="header" href="#執行-sql">執行 SQL</a></h3>
+<h4 id="建立-table"><a class="header" href="#建立-table">建立 Table</a></h4>
+<p>既然已經連線到資料庫了，那麼我們就可以開始對資料庫進行互動了，首先我們要先建立一個名為<code>user</code>的 table，建立的 SQL 如下</p>
+<pre><code class="language-sql">CREATE TABLE IF NOT EXISTS users(
+	id INT(4) PRIMARY KEY AUTO_INCREMENT NOT NULL,
+	username VARCHAR(64),
+	password VARCHAR(64)
+);
+</code></pre>
+<p>我們要透過 mysql 的 driver 建立的話，他有內建<code>Exec</code>的方法，可以直接執行原生的 SQL 指令，因此我們只要建立一個方法名為<code>CreateTable</code>，然後把一開始連線建立好的<code>db</code>當作參數傳入，之後再利用<code>Exec</code>的指令建立 Table 即可</p>
+<pre><code class="language-go">func CreateTable(db *sql.DB) error {
+	sql := `CREATE TABLE IF NOT EXISTS users(
+	id INT(4) PRIMARY KEY AUTO_INCREMENT NOT NULL,
+        username VARCHAR(64),
+        password VARCHAR(64)
+	); `
+
+	if _, err := db.Exec(sql); err != nil {
+		fmt.Println("建立 Table 發生錯誤:", err)
+		return err
+	}
+	fmt.Println("建立 Table 成功！")
+	return nil
+}
+</code></pre>
+<p>建立完畢之後可以將<code>CreateTable</code>的方法於<code>main</code>方法呼叫，加入後<code>main</code>方法如下</p>
+<pre><code class="language-go">func main() {
+	conn := fmt.Sprintf("%s:%s@%s(%s:%d)/%s", USERNAME, PASSWORD, NETWORK, SERVER, PORT, DATABASE)
+	db, err := sql.Open("mysql", conn)
+	if err != nil {
+		fmt.Println("開啟 MySQL 連線發生錯誤，原因為：", err)
+		return
+	}
+    if err := db.Ping(); err != nil {
+        fmt.Println("資料庫連線錯誤，原因為：", err.Error())
+		return
+	}
+	defer db.Close()
+	CreateTable(db)
+}
+</code></pre>
+<p>執行出來的結果如果輸出<code>建立 Table 成功！</code>代表成功的建立 Table 了，我們可以透過任何資料庫管理工具查看結果是否正確。</p>
+<h4 id="新增資料"><a class="header" href="#新增資料">新增資料</a></h4>
+<p>既然都已經建立好 Table 了，那麼我們就來新增資料吧，一樣透過<code>Exec</code>的指令即可，新增一筆 user 的 SQL 如下</p>
+<pre><code class="language-sql">insert INTO users(username,password) values('test','test');
+</code></pre>
+<p>透過<code>Exec</code>的方法執行 insert 指令，Exec 的方法支援將<code>Value</code>抽出來作為變數，因此我們可以將程式改為以下</p>
+<pre><code class="language-go">func InsertUser(DB *sql.DB, username, password string) error{
+	_,err := DB.Exec("insert INTO users(username,password) values(?,?)",username, password)
+	if err != nil{
+		fmt.Printf("建立使用者失敗，原因是：%v", err)
+		return err
+	}
+	fmt.Println("建立使用者成功！")
+	return nil
+}
+</code></pre>
+<p>建立完畢之後可以將<code>InsertUser</code>的方法於<code>main</code>方法呼叫，加入後<code>main</code>方法如下</p>
+<pre><code class="language-go">func main() {
+	conn := fmt.Sprintf("%s:%s@%s(%s:%d)/%s", USERNAME, PASSWORD, NETWORK, SERVER, PORT, DATABASE)
+	db, err := sql.Open("mysql", conn)
+	if err != nil {
+		fmt.Println("開啟 MySQL 連線發生錯誤，原因為：", err)
+		return
+	}
+    if err := db.Ping(); err != nil {
+        fmt.Println("資料庫連線錯誤，原因為：", err.Error())
+		return
+	}
+	defer db.Close()
+
+	InsertUser(db, "test", "test")
+}
+</code></pre>
+<p>執行出來的結果如果輸出<code>建立使用者成功！</code>代表成功的新增資料了，我們可以透過任何資料庫管理工具查看結果是否正確</p>
+<h4 id="查詢資料"><a class="header" href="#查詢資料">查詢資料</a></h4>
+<p>新增資料後我們就可以透過<code>SELECT</code>的 SQL 進行查詢，那麼使用 driver 的時候，他有提供<code>Query</code>的語法可以供我們進行查詢，首先，我們提供一個查詢 user 的 SQL 如下</p>
+<pre><code class="language-bash">select * from users where username='test';
+</code></pre>
+<p>接著我們要定義搜尋回來的資料結構，user 有<code>id</code>,<code>username</code>與<code>password</code>三個參數，因此我們可以建立一個 struct 為</p>
+<pre><code class="language-go">type User struct {
+	ID       string
+	Username string
+	Password string
+}
+</code></pre>
+<p>透過<code>Query</code>的方法執行 select 指令，Query 的方法支援將<code>Where</code>的值抽出來作為變數，因此我們可以將程式改為以下</p>
+<pre><code class="language-go">func QueryUser(db *sql.DB, username string) {
+	user := new(User)
+	row := db.QueryRow("select * from users where username=?", username)
+	if err := row.Scan(&amp;user.ID, &amp;user.Username, &amp;user.Password); err != nil {
+		fmt.Printf("映射使用者失敗，原因為：%v\n", err)
+		return
+	}
+	fmt.Println("查詢使用者成功", *user)
+}
+</code></pre>
+<p>建立完畢之後可以將<code>QueryUser</code>的方法於<code>main</code>方法呼叫，加入後<code>main</code>方法如下</p>
+<pre><code class="language-go">func main() {
+	conn := fmt.Sprintf("%s:%s@%s(%s:%d)/%s", USERNAME, PASSWORD, NETWORK, SERVER, PORT, DATABASE)
+	db, err := sql.Open("mysql", conn)
+	if err != nil {
+		fmt.Println("開啟 MySQL 連線發生錯誤，原因為：", err)
+		return
+	}
+    if err := db.Ping(); err != nil {
+        fmt.Println("資料庫連線錯誤，原因為：", err.Error())
+		return
+	}
+	defer db.Close()
+
+	CreateTable(db)
+	InsertUser(db, "test", "test")
+	QueryUser(db, "test")
+}
+</code></pre>
+<p>執行出來的結果如果輸出<code>查詢使用者成功 {1 test test}</code>代表成功的查詢到資料了，我們可以透過任何資料庫管理工具查看結果是否正確</p>
+<h2 id="小結"><a class="header" href="#小結">小結</a></h2>
+<p>使用 drive 來操作 mysql 真的是非常的方便，可以直接執行 SQL 語法與資料庫進行互動，但如果要使用<code>join</code>或是<code>巢狀查詢</code>時或是要預防<code>SQL Injection</code>的攻擊等情境時，使用原始的 driver 我們就必須寫更多的程式來處理這些問題，這個時候就有<code>orm</code>這種方便的東西產生拉。</p>
+<p>明天我們就來聊聊使用<code>orm</code>來與資料庫進行互動吧！</p>
+<h2 id="參考"><a class="header" href="#參考">參考</a></h2>
+<ul>
+<li><a href="https://ithelp.ithome.com.tw/articles/10207409">https://ithelp.ithome.com.tw/articles/10207409</a></li>
+<li><a href="https://xuchao918.github.io/2019/06/13/Go%E6%93%8D%E4%BD%9CMySql%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E6%96%B9%E5%BC%8F/">https://xuchao918.github.io/2019/06/13/Go%E6%93%8D%E4%BD%9CMySql%E6%95%B0%E6%8D%AE%E5%BA%93%E7%9A%84%E6%96%B9%E5%BC%8F/</a></li>
+<li><a href="https://www.zybuluo.com/NickYu/note/58572">https://www.zybuluo.com/NickYu/note/58572</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day-06.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day-08.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day-06.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day-08.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day18 | WebSocket - 神奇的雙向溝通協定 - Go into Web！</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Go into Web！</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day18--websocket---神奇的雙向溝通協定"><a class="header" href="#day18--websocket---神奇的雙向溝通協定">Day18 | WebSocket - 神奇的雙向溝通協定</a></h1>
+<p>原文連結：<a href="https://ithelp.ithome.com.tw/articles/10239474">Day18 | WebSocket - 神奇的雙向溝通協定</a></p>
+<p>大家一定都有使用<code>message</code>、<code>line</code>或是<code>skype</code>等通訊軟體，而在使用的過程中不需要重新整理頁面就可以接收到對方傳送的訊息的技術到底是如何實現的呢？今天就讓我們好好的來聊聊<code>WebSocket</code>吧！</p>
+<h2 id="websocket"><a class="header" href="#websocket">WebSocket</a></h2>
+<h3 id="與-http-比較"><a class="header" href="#與-http-比較">與 http 比較</a></h3>
+<p>首先我們可以先比較 WebSocket 與 Http 兩種協定有什麼相似之處與相異之處：</p>
+<h4 id="相似處"><a class="header" href="#相似處">相似處</a></h4>
+<ol>
+<li>基於<code>TCP</code>的可靠性傳輸協議。</li>
+<li>OSI Layer7 協定。</li>
+</ol>
+<h4 id="不同處"><a class="header" href="#不同處">不同處</a></h4>
+<ol>
+<li>WebSocket 為<code>雙向通訊協議</code>，可以同時傳送與接收訊息，而 HTTP 是單向的。</li>
+<li>WebSocket 需要透過<code>握手（HandShake）</code>建立連線。</li>
+</ol>
+<h3 id="握手連線"><a class="header" href="#握手連線">握手連線</a></h3>
+<p>在建立 WebSocket 連線之前，要先通過<code>握手</code>的方式呼叫 Server，以下為流程圖 <img src="images/day-18-01.png" alt="image" /></p>
+<ol>
+<li>在一開始建立連線時，client 端先發送一個 request 給 server，問看看 server 是否存在。</li>
+<li>server 收到 client 端的訊息後，回傳說「我活得很好」的訊息，這時候就算是完成<code>握手</code>。</li>
+<li>最後就可以建立起<code>WebSocket</code>的連線了。</li>
+</ol>
+<h3 id="屬性"><a class="header" href="#屬性">屬性</a></h3>
+<p>WebSocket 的屬性皆為<code>ReadOnly</code>，也就是只能讀取不能修改</p>
+<h4 id="readystate"><a class="header" href="#readystate">readyState</a></h4>
+<p>主要是以數字來表示目前的連線狀態：</p>
+<ul>
+<li>0：尚未建立連線</li>
+<li>1：以建立連線，隨時可以相互通訊</li>
+<li>2：正在關閉連線</li>
+<li>3：已經關閉連線，無法進行通訊</li>
+</ul>
+<h4 id="bufferedamount"><a class="header" href="#bufferedamount">bufferedAmount</a></h4>
+<p>用來表示已經被<code>send()</code>放入序列中還在等待送出的<code>utf8</code>的訊息。</p>
+<h3 id="事件"><a class="header" href="#事件">事件</a></h3>
+<p>WebSocket 具有以下的<code>event</code>可以使用，以下一一介紹</p>
+<h4 id="open"><a class="header" href="#open">open</a></h4>
+<p>連線建立時會觸發的事件，Server 端可以透過 header 辨識是誰連線上的。</p>
+<h4 id="message"><a class="header" href="#message">message</a></h4>
+<p>送出或是接收訊息時會觸法的事件。</p>
+<h4 id="error"><a class="header" href="#error">error</a></h4>
+<p>連線發生錯誤時會觸發的事件。</p>
+<h4 id="close"><a class="header" href="#close">close</a></h4>
+<p>關閉連線會觸發的事件。</p>
+<h3 id="方法"><a class="header" href="#方法">方法</a></h3>
+<p>WebSocket 可以用的方法非常簡單，只有<code>send</code>與<code>close</code></p>
+<h4 id="send"><a class="header" href="#send">send</a></h4>
+<p>用來傳送訊息，訊息格式為<code>字串</code>，通常會使用<code>json</code>內容傳遞。</p>
+<h4 id="close-1"><a class="header" href="#close-1">close</a></h4>
+<p>用來通知關閉連線。</p>
+<h2 id="小結"><a class="header" href="#小結">小結</a></h2>
+<p>今天大概的介紹了一下 WebSocket 的基本概念，明天就讓我們來實作<code>Server</code>與<code>Client</code>並且搭建一個聊天室吧！</p>
+<h2 id="參考"><a class="header" href="#參考">參考</a></h2>
+<ul>
+<li><a href="https://www.runoob.com/html/html5-websocket.html">https://www.runoob.com/html/html5-websocket.html</a></li>
+<li><a href="https://letswrite.tw/websocket/">https://letswrite.tw/websocket/</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="part-4.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day-19.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="part-4.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day-19.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

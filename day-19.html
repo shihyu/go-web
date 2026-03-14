@@ -1,0 +1,509 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day19 | 製作一個公開匿名聊天室 - 前端篇 - Go into Web！</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Go into Web！</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day19--製作一個公開匿名聊天室---前端篇"><a class="header" href="#day19--製作一個公開匿名聊天室---前端篇">Day19 | 製作一個公開匿名聊天室 - 前端篇</a></h1>
+<p>原文連結：<a href="https://ithelp.ithome.com.tw/articles/10239615">Day19 | 製作一個公開匿名聊天室 - 前端篇</a></p>
+<p>昨天講完關於<code>WebSocket</code>的基本介紹，今天就讓我們直接利用這個協定做一個簡易聊天室吧！</p>
+<p>本次的範例主要分成兩大塊，前端與後端</p>
+<ul>
+<li>前端使用<code>javascript</code>結合<code>html</code></li>
+<li>後端使用<code>melody</code>這個 package 進行實作</li>
+</ul>
+<p>今天先講講前端的部分</p>
+<h2 id="前端"><a class="header" href="#前端">前端</a></h2>
+<p>整體的檔案架構如下</p>
+<pre><code class="language-bash">/
+   /template
+      /html
+         - index.html
+      /css
+         - style.css
+      /js
+         - main.js
+   - main.go
+</code></pre>
+<p>以下分別說明各個組件需要寫些什麼</p>
+<h3 id="javascript"><a class="header" href="#javascript">javascript</a></h3>
+<p>在一開始連入網頁時，會自動帶入<code>0 ~ 1000</code>間的亂數當作<code>Guest ID</code>，之後建立<code>ws</code>物件與 server 進行<code>WebSocket</code>連線，<code>ws.onmessage</code>為處理<code>server</code>傳入的訊息，這邊使用<code>Guest ID</code>來判斷是否為自己發出的訊息</p>
+<h4 id="變數"><a class="header" href="#變數">變數</a></h4>
+<p>首先我們先定義好要用到的相關變數，以下為範例</p>
+<ul>
+<li>LEFT : 訊息放左邊</li>
+<li>RIGHT : 訊息放右邊</li>
+<li>EVENT_MESSAGE : 收到 WebSocket 的訊息 event 為<code>message</code></li>
+<li>EVENT_OTHER : 收到 WebSocket 的訊息 event 為<code>other</code></li>
+<li>userPhotos : 使用者的大頭貼，預設有 10 張</li>
+<li>PERSON_IMG : 當前使用者的大頭貼</li>
+<li>PERSON_NAME : 當前使用者的名稱</li>
+<li>url : 連線 websocket 的 url</li>
+<li>ws : WebSocket 物件</li>
+<li>chatroom : html 中聊天室的<code>div</code>class 名稱</li>
+<li>text : html 中訊息欄位的<code>id</code></li>
+<li>send : html 中送出訊息的<code>id</code></li>
+</ul>
+<pre><code class="language-javascript">const LEFT = "left";
+const RIGHT = "right";
+
+const EVENT_MESSAGE = "message"
+const EVENT_OTHER = "other"
+
+const userPhotos = [
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408584.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408537.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408540.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408545.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408551.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408556.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408564.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408571.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408578.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408720.svg"
+]
+var PERSON_IMG = userPhotos[getRandomNum(0, userPhotos.length)];
+var PERSON_NAME = "Guest" + Math.floor(Math.random() * 1000);
+
+var url = "ws://" + window.location.host + "/ws?id=" + PERSON_NAME;
+var ws = new WebSocket(url);
+var chatroom = document.getElementsByClassName("msger-chat")
+var text = document.getElementById("msg");
+var send = document.getElementById("send")
+
+function getRandomNum(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+</code></pre>
+<h4 id="設定觸發方法"><a class="header" href="#設定觸發方法">設定觸發方法</a></h4>
+<p>當我們輸入完訊息按下<code>Enter</code>鍵或是滑鼠按下<code>送出訊息</code>按鈕會觸發的方法，觸發後透過<code>handleMessageEvent</code>傳送訊息至<code>WebSocket Server</code>，訊息格式<code>json</code></p>
+<pre><code class="language-javascript">send.onclick = function (e) {
+    handleMessageEvent()
+}
+
+text.onkeydown = function (e) {
+    if (e.keyCode === 13 &amp;&amp; text.value !== "") {
+        handleMessageEvent()
+    }
+};
+function handleMessageEvent() {
+    ws.send(JSON.stringify({
+        "event": "message",
+        "photo": PERSON_IMG,
+        "name": PERSON_NAME,
+        "content": text.value,
+    }));
+    text.value = "";
+}
+</code></pre>
+<h4 id="設定接收訊息"><a class="header" href="#設定接收訊息">設定接收訊息</a></h4>
+<p>上面設定完傳送訊息，當然也要有接收訊息的部分，這邊透過<code>onmessage</code>接收<code>server</code>傳送的訊息</p>
+<pre><code class="language-bash">ws.onmessage = function (e) {
+    var m = JSON.parse(e.data)
+    var msg = ""
+    switch (m.event) {
+        case EVENT_MESSAGE:
+            if (m.name == PERSON_NAME) {
+                msg = getMessage(m.name, m.photo, RIGHT, m.content);
+            } else {
+                msg = getMessage(m.name, m.photo, LEFT, m.content);
+            }
+            break;
+        case EVENT_OTHER:
+            if (m.name != PERSON_NAME) {
+                msg = getEventMessage(m.name + " " + m.content)
+            } else {
+                msg = getEventMessage("您已" + m.content)
+            }
+            break;
+    }
+    insertMsg(msg, chatroom[0]);
+};
+function getEventMessage(msg) {
+    var msg = `&lt;div class="msg-left"&gt;${msg}&lt;/div&gt;`
+    return msg
+}
+
+function getMessage(name, img, side, text) {
+    const d = new Date()
+    //   Simple solution for small apps
+    var msg = `
+    &lt;div class="msg ${side}-msg"&gt;
+      &lt;div class="msg-img" style="background-image: url(${img})"&gt;&lt;/div&gt;
+
+      &lt;div class="msg-bubble"&gt;
+        &lt;div class="msg-info"&gt;
+          &lt;div class="msg-info-name"&gt;${name}&lt;/div&gt;
+          &lt;div class="msg-info-time"&gt;${d.getFullYear()}/${d.getMonth()}/${d.getDay()} ${d.getHours()}:${d.getMinutes()}&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="msg-text"&gt;${text}&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  `
+    return msg;
+}
+
+function insertMsg(msg, domObj) {
+    domObj.insertAdjacentHTML("beforeend", msg);
+    domObj.scrollTop += 500;
+}
+</code></pre>
+<h4 id="整合"><a class="header" href="#整合">整合</a></h4>
+<p>最後整體的 javascript 就會像這樣</p>
+<pre><code class="language-javascript">const LEFT = "left";
+const RIGHT = "right";
+
+const EVENT_MESSAGE = "message"
+const EVENT_OTHER = "other"
+
+const userPhotos = [
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408584.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408537.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408540.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408545.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408551.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408556.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408564.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408571.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408578.svg",
+    "https://www.flaticon.com/svg/static/icons/svg/3408/3408720.svg"
+]
+var PERSON_IMG = userPhotos[getRandomNum(0, userPhotos.length)];
+var PERSON_NAME = "Guest" + Math.floor(Math.random() * 1000);
+
+var url = "ws://" + window.location.host + "/ws?id=" + PERSON_NAME;
+var ws = new WebSocket(url);
+var chatroom = document.getElementsByClassName("msger-chat")
+var text = document.getElementById("msg");
+var send = document.getElementById("send")
+
+send.onclick = function (e) {
+    handleMessageEvent()
+}
+
+text.onkeydown = function (e) {
+    if (e.keyCode === 13 &amp;&amp; text.value !== "") {
+        handleMessageEvent()
+    }
+};
+
+ws.onmessage = function (e) {
+    var m = JSON.parse(e.data)
+    var msg = ""
+    switch (m.event) {
+        case EVENT_MESSAGE:
+            if (m.name == PERSON_NAME) {
+                msg = getMessage(m.name, m.photo, RIGHT, m.content);
+            } else {
+                msg = getMessage(m.name, m.photo, LEFT, m.content);
+            }
+            break;
+        case EVENT_OTHER:
+            if (m.name != PERSON_NAME) {
+                msg = getEventMessage(m.name + " " + m.content)
+            } else {
+                msg = getEventMessage("您已" + m.content)
+            }
+            break;
+    }
+    insertMsg(msg, chatroom[0]);
+};
+
+function handleMessageEvent() {
+    ws.send(JSON.stringify({
+        "event": "message",
+        "photo": PERSON_IMG,
+        "name": PERSON_NAME,
+        "content": text.value,
+    }));
+    text.value = "";
+}
+
+function getEventMessage(msg) {
+    var msg = `&lt;div class="msg-left"&gt;${msg}&lt;/div&gt;`
+    return msg
+}
+
+function getMessage(name, img, side, text) {
+    const d = new Date()
+    //   Simple solution for small apps
+    var msg = `
+    &lt;div class="msg ${side}-msg"&gt;
+      &lt;div class="msg-img" style="background-image: url(${img})"&gt;&lt;/div&gt;
+
+      &lt;div class="msg-bubble"&gt;
+        &lt;div class="msg-info"&gt;
+          &lt;div class="msg-info-name"&gt;${name}&lt;/div&gt;
+          &lt;div class="msg-info-time"&gt;${d.getFullYear()}/${d.getMonth()}/${d.getDay()} ${d.getHours()}:${d.getMinutes()}&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="msg-text"&gt;${text}&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  `
+    return msg;
+}
+
+function insertMsg(msg, domObj) {
+    domObj.insertAdjacentHTML("beforeend", msg);
+    domObj.scrollTop += 500;
+}
+
+function getRandomNum(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+</code></pre>
+<h3 id="css--html"><a class="header" href="#css--html">css &amp; html</a></h3>
+<p>關於 css 與 html 可以直接使用我提供的<a href="https://github.com/codingXiang/simple_chat/blob/master/template">範例</a></p>
+<h2 id="使用-gin-serve-前端頁面"><a class="header" href="#使用-gin-serve-前端頁面">使用 gin serve 前端頁面</a></h2>
+<p>gin 的部分在<a href="https://ithelp.ithome.com.tw/articles/10234075">Day5</a>的時候有提過，這邊直接把<code>index.html</code>透過<code>/</code>存取，以下為範例</p>
+<pre><code class="language-go">package main
+
+import (
+	"github.com/gin-gonic/gin"
+	"net/http"
+)
+
+func main() {
+	r := gin.Default()
+	r.LoadHTMLGlob("template/html/*")
+	r.Static("/assets", "./template/assets")
+	r.GET("/", func(c *gin.Context) {
+		c.HTML(http.StatusOK, "index.html", nil)
+	})
+	r.Run(":5000")
+}
+</code></pre>
+<p>設定完畢後透過<code>go run main.go</code>的方式啟動 Server，接著可以利用瀏覽器存取<code>http://127.0.0.1:5000</code>，如果看到以下畫面就代表前端網頁架設成功拉！ <img src="images/day-19-01.png" alt="image" /></p>
+<h2 id="小結"><a class="header" href="#小結">小結</a></h2>
+<p>今天的範例主要是先將前端（client）端的部分先設定好，這樣明天我們在設定後端（Server）端的時候就可以直接看到效果拉！就讓我們明天繼續寫後端吧！</p>
+<p>專案範例我放在<a href="https://github.com/codingXiang/simple_chat">這裡</a></p>
+<h2 id="參考"><a class="header" href="#參考">參考</a></h2>
+<ul>
+<li><a href="https://github.com/olahol/melody">https://github.com/olahol/melody</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day-18.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day-20.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day-18.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day-20.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

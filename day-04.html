@@ -1,0 +1,436 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day4 | 無痛使用 Golang 打造屬於自己的網頁 - Go into Web！</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Go into Web！</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day4--無痛使用-golang-打造屬於自己的網頁"><a class="header" href="#day4--無痛使用-golang-打造屬於自己的網頁">Day4 | 無痛使用 Golang 打造屬於自己的網頁</a></h1>
+<p>原文連結：<a href="https://ithelp.ithome.com.tw/articles/10233981">Day4 | 無痛使用 Golang 打造屬於自己的網頁</a></p>
+<p>前兩天已經介紹過基本的<a href="https://ithelp.ithome.com.tw/articles/10233735">Web 知識</a>與安裝好<a href="https://ithelp.ithome.com.tw/articles/10233594">相關環境</a>了，接下來我們就使用 golang 原生提供的<code>net/http</code>package 來建立一個簡單的網頁吧！</p>
+<h2 id="目標"><a class="header" href="#目標">目標</a></h2>
+<p>我們預計建立一個簡單的網站，網站要符合以下幾個條件</p>
+<ol>
+<li>存取 url 為<code>http://127.0.0.1:8888</code></li>
+<li>path 為<code>/</code>或是<code>/index</code>的時候存取首頁</li>
+<li>首頁必須要是<code>html</code>格式</li>
+</ol>
+<p>目標設定好就讓我們開始吧！</p>
+<h2 id="建立第一支網頁程式"><a class="header" href="#建立第一支網頁程式">建立第一支網頁程式</a></h2>
+<p>透過 golang 建立網頁程式一點都不能，就讓我們一步一步的進行吧！</p>
+<h3 id="import-相關-package"><a class="header" href="#import-相關-package">import 相關 package</a></h3>
+<p>在最一開始，我們 import 兩個 package 分別為<code>log</code>與<code>net/http</code></p>
+<pre><code class="language-go">import (
+	"log"
+	"net/http"
+)
+</code></pre>
+<ul>
+<li><code>log</code>就是用來輸出程式目前執行狀態的，log 的輸出可以分成不同的等級，這個我們後續會特別抽出來談</li>
+<li><code>net/http</code>就是用來將網頁運行起來的關鍵，包含伺服器監聽與運行的方法與 request handler 都使用此 package 來實作</li>
+</ul>
+<h3 id="建立一個基本的-request-handler"><a class="header" href="#建立一個基本的-request-handler">建立一個基本的 request handler</a></h3>
+<p>在<code>test</code>這個方法中我們可以看到有兩個參數分別為<code>http.ResponseWriter</code>與<code>http.Request</code>，這兩個參數分別對應到我們昨天所提到的<code>response</code>與<code>request</code></p>
+<pre><code class="language-go">func test(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(`my first website`))
+}
+</code></pre>
+<p>這個範例中，我們在方法中寫了兩行</p>
+<ul>
+<li>第一行就是在<code>header</code>寫入了<code>http.StatusOK</code>這個值，這個數值也是<code>net/http</code>這個 package 所提供的，他其實就是把<code>status code</code>給封裝起來，讓我們比較方便呼叫，因此，<code>http.StatusOK</code>就是等於<code>200</code></li>
+<li>第二行就是寫入<code>response</code>的內容，回傳的型態是<code>[]byte</code>，因此我們寫入<code>[]byte(</code>my first website<code>)</code></li>
+</ul>
+<h3 id="加入-routing"><a class="header" href="#加入-routing">加入 routing</a></h3>
+<p>routing 的部分在此範例中我們寫在<code>main</code>方法中，範例如下</p>
+<pre><code class="language-bash">http.HandleFunc("/", test)
+</code></pre>
+<p>我們實作了<code>net/http</code>package 中的<code>HandleFunc</code>方法，將上一部所寫的<code>test</code>方法與<code>/</code>這個 routing 進行綁定，讓 server 知道當進來的 traffic 的 routing 為<code>/</code>時要執行<code>test</code>方法</p>
+<h3 id="開始運行伺服器"><a class="header" href="#開始運行伺服器">開始運行伺服器</a></h3>
+<p>直接實作<code>net/http</code>中提供的<code>ListenAndServe</code>方法，一樣是寫在<code>main</code>方法中</p>
+<pre><code class="language-go">err := http.ListenAndServe(":8888", nil)
+if err != nil {
+    log.Fatal("ListenAndServe: ", err)
+}
+</code></pre>
+<p><code>ListenAndServe</code>有兩個參數分別為<code>address</code>與<code>handler</code></p>
+<ul>
+<li><code>address</code>為存取的<code>url</code>與<code>port</code>，因為沒有指定<code>url</code>所以沒有填寫，只單純寫<code>port</code></li>
+<li>本範例中沒有實作<code>handler</code>，因此將它填寫為<code>nil</code>，</li>
+</ul>
+<hr />
+<p>綜合上述步驟程式碼最終會像是這樣</p>
+<pre><code class="language-golang">package main
+
+import (
+	"log"
+	"net/http"
+)
+
+func test(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(`my first website`))
+}
+
+func main() {
+	http.HandleFunc("/", test)
+	err := http.ListenAndServe(":8888", nil)
+	if err != nil {
+		log.Fatal("ListenAndServe: ", err)
+	}
+}
+</code></pre>
+<p>將程式碼儲存成<code>main.go</code>後，在<code>command line</code>中透過<code>go run main.go</code>指令將程式運行起來後，會看到以下畫面，程式會進入一個無窮迴圈不會停止，這樣就對了！</p>
+<p><img src="images/day-04-01.png" alt="image" /></p>
+<p>之後在瀏覽器輸入<code>http://127.0.0.1:8888</code>看到以下畫面就代表我們第一支網頁程式就完成拉！ <img src="images/day-04-02.png" alt="image" /></p>
+<p>你心裡一定想說「什麼？！就這麼簡單嗎？今天就這麼結束了嗎！」</p>
+<p>想得太美了！我們今天的目標還沒達成呢！</p>
+<p>接下來我們會製作 html 畫面</p>
+<h2 id="製作首頁與登入頁"><a class="header" href="#製作首頁與登入頁">製作首頁與登入頁</a></h2>
+<p>寫完上面的第一支程式之後，想必大家對網頁開發有一定的感覺了，因此我們就順著這個感覺走，在製作首頁與登入頁的部分就是兩個方向</p>
+<ol>
+<li>在 request handler 中回傳<code>html</code>畫面</li>
+<li>在<code>routing</code>的部分加入<code>/index</code>並綁定<code>request handler</code></li>
+</ol>
+<h3 id="在-request-handler-中回傳html畫面"><a class="header" href="#在-request-handler-中回傳html畫面">在 request handler 中回傳<code>html</code>畫面</a></h3>
+<p>要回傳 html 還不簡單，只要在 response 中寫入 html 就可以了吧！</p>
+<p>修改上面的範例如下</p>
+<pre><code class="language-php-template">func test(w http.ResponseWriter, r *http.Request) {
+	str := `&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;首頁&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;&lt;h1&gt;首頁&lt;/h1&gt;&lt;p&gt;我的第一個首頁&lt;/p&gt;&lt;/body&gt;
+&lt;/html&gt;
+`
+	w.Write([]byte(str))
+}
+</code></pre>
+<p>重新運行<code>go run main.go</code>後存取<code>http://127.0.0.1:8888</code>會出現以下的畫面 <img src="images/day-04-03.png" alt="image" /></p>
+<p>是的沒錯，這樣的確是成功的顯示 html 的網頁，但每次要修改 html 的時候就要重新修改程式，html 的內容也不能是動態的！</p>
+<p>因此，我們可以使用<code>html/template</code>package 來解決這個問題！</p>
+<h4 id="template"><a class="header" href="#template">template</a></h4>
+<p>首先，我們先定義好 template 內所要的參數</p>
+<pre><code class="language-go">type IndexData struct {
+	Title   string
+	Content string
+}
+</code></pre>
+<p>我們可以在 import 的部分將<code>html/template</code>進行導入</p>
+<pre><code class="language-go">import (
+	"log"
+    "html/template"
+	"net/http"
+)
+</code></pre>
+<p>之後將原先的 html 內容抽出來，建立與放入與<code>main.go</code>同一個目錄底下名為<code>index.html</code>的檔案，<code>{{}}</code>內的參數對應到上方<code>IndexData</code>結構內的變數</p>
+<pre><code class="language-php-template">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;{{.Title}}&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;&lt;h1&gt;{{.Title}}&lt;/h1&gt;&lt;p&gt;{{.Content}}&lt;/p&gt;&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<p>最後我們就可以修改原先的 request handler 如下</p>
+<pre><code class="language-scss">func test(w http.ResponseWriter, r *http.Request) {
+	tmpl := template.Must(template.ParseFiles("./index.html"))
+	data := new(IndexData)
+	data.Title = "首頁"
+	data.Content = "我的第一個首頁"
+	tmpl.Execute(w, data)
+}
+</code></pre>
+<p>完成後程式碼如下</p>
+<pre><code class="language-go">package main
+
+import (
+	"html/template"
+	"log"
+	"net/http"
+)
+
+type IndexData struct {
+	Title   string
+	Content string
+}
+
+func test(w http.ResponseWriter, r *http.Request) {
+	tmpl := template.Must(template.ParseFiles("./index.html"))
+	data := new(IndexData)
+	data.Title = "首頁"
+	data.Content = "我的第一個首頁"
+	tmpl.Execute(w, data)
+}
+func main() {
+	http.HandleFunc("/", test)
+	err := http.ListenAndServe(":8888", nil)
+	if err != nil {
+		log.Fatal("ListenAndServe: ", err)
+	}
+}
+</code></pre>
+<p>重新運行<code>go run main.go</code>後存取<code>http://127.0.0.1:8888</code>的畫面與上方相同，但這樣的寫法更為動態，不但讓我們可以單獨維護<code>html</code>檔案，也可以在 html 內動態放入程式產出的資料，這個設計真的讚讚。</p>
+<h3 id="在routing的部分加入index並綁定相關的request-handler"><a class="header" href="#在routing的部分加入index並綁定相關的request-handler">在<code>routing</code>的部分加入<code>/index</code>並綁定相關的<code>request handler</code></a></h3>
+<p>這一步就相對簡單很多了，基本上就是再實作一次<code>HandleFunc</code>方法，將<code>/index</code>與<code>test</code>方法進行綁定即可</p>
+<pre><code class="language-bash">http.HandleFunc("/index", test)
+</code></pre>
+<hr />
+<p>最終程式如下</p>
+<pre><code class="language-go">package main
+
+import (
+	"html/template"
+	"log"
+	"net/http"
+)
+
+type IndexData struct {
+	Title   string
+	Content string
+}
+
+func test(w http.ResponseWriter, r *http.Request) {
+	tmpl := template.Must(template.ParseFiles("./index.html"))
+	data := new(IndexData)
+	data.Title = "首頁"
+	data.Content = "我的第一個首頁"
+	tmpl.Execute(w, data)
+}
+func main() {
+	http.HandleFunc("/", test)
+	http.HandleFunc("/index", test)
+	err := http.ListenAndServe(":8888", nil)
+	if err != nil {
+		log.Fatal("ListenAndServe: ", err)
+	}
+}
+</code></pre>
+<h2 id="小結"><a class="header" href="#小結">小結</a></h2>
+<p>今天主要就是透過 golang 內建的 package 建立基本的網頁，大家可以發現 golang 非常適合寫網頁，整體編譯與回應的速度都令人滿意，最重要的是不用關聯到外來的 package 這件事情就贏了！</p>
+<p>雖然原生已經有提供相關的 package，但要建立一個完整的網站需要考慮更多的情況，例如<code>middleware</code>、<code>response 的格式</code>、<code>request 資料驗證</code>等等，這些東西當然我們可以自己處理，但是如果有現成幫我們做好的<code>framework</code>就更好了，因此，明天就讓我們來介紹<code>gin</code>這個 web framework 吧！</p>
+<h2 id="參考"><a class="header" href="#參考">參考</a></h2>
+<ul>
+<li><a href="https://willh.gitbook.io/build-web-application-with-golang-zhtw/03.0/03.2">https://willh.gitbook.io/build-web-application-with-golang-zhtw/03.0/03.2</a></li>
+<li><a href="https://ithelp.ithome.com.tw/articles/10201406">https://ithelp.ithome.com.tw/articles/10201406</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day-03.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day-05.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day-03.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day-05.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

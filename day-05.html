@@ -1,0 +1,371 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day5 | Gin - 好用的 web framework - Go into Web！</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Go into Web！</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day5--gin---好用的-web-framework"><a class="header" href="#day5--gin---好用的-web-framework">Day5 | Gin - 好用的 web framework</a></h1>
+<p>原文連結：<a href="https://ithelp.ithome.com.tw/articles/10234075">Day5 | Gin - 好用的 web framework</a></p>
+<p>昨天簡單介紹了如何利用<code>net/http</code>加上<code>html/template</code>這兩個 package 建立一個簡單的網站，但是在開發一個網站不是只有這麼簡單的事情，還需要考慮許多不同的情境，，例如 middleware、response 的格式、request 資料驗證 等等，這時候<code>framework</code>就是我們的好朋友拉，今天就來介紹<code>gin</code>這套好用的框架！</p>
+<h2 id="為什麼要用-gin"><a class="header" href="#為什麼要用-gin">為什麼要用 gin</a></h2>
+<p>使用 golang 所開發出來的 web framework 有很多中，為什麼我偏偏要挑選<code>gin</code>呢？ 原因很簡單，就讓我們先看幾個比較資料</p>
+<p><img src="images/day-05-01.png" alt="image" /> 圖片來源：https://hackernoon.com/the-myth-about-golang-frameworks-and-external-libraries-93cb4b7da50f</p>
+<p><img src="images/day-05-02.png" alt="image" /> 圖片來源：http://qwding.github.io/post/golang_framwork_pk/</p>
+<p><img src="images/day-05-03.png" alt="image" /> 圖片來源：https://www.mindinventory.com/blog/top-web-frameworks-for-development-golang/</p>
+<p>從以上幾個分析資料得出讓我使用 gin 的原因如下</p>
+<ol>
+<li>在 Github 上的<code>Star</code>數目前最高，就是大家都公認好用的</li>
+<li>Response 的速度最快</li>
+<li>CPU 的消耗只輸<code>echo</code>一點點，記憶體的表現是全部裡面最好的</li>
+</ol>
+<p>一個<code>大家公認好用</code>、<code>Response 回應速度最快</code>與效能表現上最好的框架不用嗎？</p>
+<p>接下來就開始進入<code>gin</code>的世界吧</p>
+<h2 id="gin"><a class="header" href="#gin">Gin</a></h2>
+<p><img src="images/day-05-04.png" alt="image" /></p>
+<h3 id="簡介"><a class="header" href="#簡介">簡介</a></h3>
+<p>Gin 是一套使用<code>golang</code>打造的 web 框架，官方自己的介紹如下</p>
+<blockquote>
+<p>Gin is a web framework written in Golang. It features a martini-like API with much better performance, up to 40 times faster. If you need performance and good productivity, you will love Gin.</p>
+</blockquote>
+<p>為甚麼說是<code>martini-like API</code>呢？ 原因是為<code>martini</code>也是一款使用<code>golang</code>寫的 web framework，gin 就是基於他的設計原理打造，但是效能比<code>martini</code>還要強大框架，關於<code>martini</code>的簡介在<a href="https://github.com/go-martini/martini/blob/master/translations/README_zh_tw.md">這裡</a></p>
+<p>[備註] 由於<code>martini</code>目前已經沒有繼續維護了</p>
+<p><code>gin</code>主要的特點如下</p>
+<ol>
+<li>優秀的性能表現</li>
+<li>基於原生的<code>net/http</code>package 進行封裝</li>
+<li>使用極其快速的<code>httprouter</code><a href="https://github.com/julienschmidt/httprouter">連結在此</a></li>
+<li>優良設計的<code>middleware</code>機制</li>
+<li>http request 與 response 的驚喜包 -<code>gin.Context</code></li>
+<li>優良的<code>data binding</code>機制</li>
+</ol>
+<p>看完以上特性之後是不是很心動呢？</p>
+<p>就讓我們開始使用吧！</p>
+<h3 id="安裝"><a class="header" href="#安裝">安裝</a></h3>
+<p>golang 在使用外來的 package 時就使用<code>go get</code>的指令就可以輕鬆的 package 下載下來並且安裝 讓我們使用以下的 command 將<code>gin</code>安裝到自己的<code>package</code>當中</p>
+<pre><code class="language-swift">go get github.com/gin-gonic/gin
+</code></pre>
+<h3 id="快速開始使用"><a class="header" href="#快速開始使用">快速開始使用</a></h3>
+<h4 id="匯入-gin-package"><a class="header" href="#匯入-gin-package">匯入 gin package</a></h4>
+<p>一開始要使用 gin 不外乎與 net/http package 一樣需要進行 import，因此我們就先將這兩個 package 進行 import</p>
+<pre><code class="language-go">import (
+    "github.com/gin-gonic/gin"
+    "net/http"
+)
+</code></pre>
+<h4 id="加入-request-handler"><a class="header" href="#加入-request-handler">加入 request handler</a></h4>
+<p>如同簡介中所提到的， gin 在處理 request 與 response 都用一個萬用的<code>gin.Context</code>就可以拉，就讓我們延續昨天的範例，回傳一個<code>HTML</code></p>
+<pre><code class="language-go">func test(c *gin.Context) {
+	data := new(IndexData)
+	data.Title = "首頁"
+	data.Content = "我的第一支 gin 專案"
+	c.HTML(http.StatusOK, "index.html", data)
+}
+</code></pre>
+<p>[備註] IndexData 為昨天範例中所實作的 struct，有興趣的同學可以看昨天的文章～</p>
+<p>從以上範例可以看出，<code>gin.Context</code>可以直接輸出<code>HTML</code>，裡面的參數依序是</p>
+<ol>
+<li>response http status code</li>
+<li>html template 檔案</li>
+<li>template 內的參數</li>
+</ol>
+<p>當然他也可以支援許多不同的形態·如</p>
+<ul>
+<li>String</li>
+<li>JSON</li>
+<li>XML</li>
+<li>YAML</li>
+<li>ProtoBuf</li>
+<li>Redirect</li>
+</ul>
+<p>幾乎目前主流的型態都支援到了，這讓我們在開發的時候可以省去許多處理回傳型態的時間，只要專注的開發功能即可。</p>
+<h4 id="設定-gin-的啟動程式"><a class="header" href="#設定-gin-的啟動程式">設定 gin 的啟動程式</a></h4>
+<h5 id="設定-instance"><a class="header" href="#設定-instance">設定 instance</a></h5>
+<p>首先，我們要在<code>main</code>方法中建立 gin 的 instance，我們可以把這個 instance 想像成是 server 的實例</p>
+<pre><code class="language-css">server := gin.Default()
+</code></pre>
+<h5 id="設定-html-template-loader"><a class="header" href="#設定-html-template-loader">設定 html template loader</a></h5>
+<p>設定好實例之後，我們來設定讀取<code>HTML Template</code>，因為上一部的範例是要輸出 html，因此在這邊要先跟 gin 註冊好 template 的位置，好讓他去找</p>
+<p>[備註]我們將 index.html 放在<code>template</code>的目錄底下</p>
+<pre><code class="language-bash">server.LoadHTMLGlob("template/*")
+</code></pre>
+<h5 id="設定-http-routing"><a class="header" href="#設定-http-routing">設定 http routing</a></h5>
+<p>接著，就來設定 routing 了，gin 原生提供了封裝各種 http method 的 routing，本範例用到了<code>HTTP GET</code>方法，程式如下</p>
+<pre><code class="language-bash">server.GET("/", test)
+</code></pre>
+<p>從上方的程式可以看出，只要讓 gin 的 instance 執行<code>GET</code>方法，依序輸入 routing 與相對應的 request handler 後，就可以進行綁定，真的是相當的方便。</p>
+<p>gin 所提供的 http method 如下</p>
+<ul>
+<li>GET</li>
+<li>POST</li>
+<li>PUT</li>
+<li>PATCH</li>
+<li>DELETE</li>
+<li>OPTIONS</li>
+</ul>
+<p>gin 幫我們把會用到 http method 都封裝好，這邊也只要呼叫要用到的方法即可，真的是太讚拉！</p>
+<h5 id="啟動-gin-server"><a class="header" href="#啟動-gin-server">啟動 gin server</a></h5>
+<p>gin 也提供的簡潔的啟動方法，只需要單純的把 gin 的 instance 進行<code>Run()</code>方法即可，相關程式如下</p>
+<pre><code class="language-bash">server.Run(":8888")
+</code></pre>
+<hr />
+<p>將以上的程式結合起來如下</p>
+<pre><code class="language-go">package main
+
+import (
+	"github.com/gin-gonic/gin"
+	"net/http"
+)
+
+type IndexData struct {
+	Title   string
+	Content string
+}
+
+func test(c *gin.Context) {
+	data := new(IndexData)
+	data.Title = "首頁"
+	data.Content = "我的第一個首頁"
+	c.HTML(http.StatusOK, "index.html", data)
+}
+func main() {
+	server := gin.Default()
+	server.LoadHTMLGlob("template/*")
+	server.GET("/", test)
+	server.Run(":8888")
+}
+</code></pre>
+<p>透過<code>go run main.go</code>的方法啟動後看到以下畫面就代表成功拉</p>
+<p><img src="images/day-05-05.png" alt="image" /></p>
+<h2 id="小結"><a class="header" href="#小結">小結</a></h2>
+<p>通過導入<code>gin</code>這個 web framework 來協助我們開發 web application，可以大大的加快我們開發的速度，如果對於<code>gin</code>想要更深入了解的人可以參考<a href="https://github.com/gin-gonic/gin#gin-web-framework">官方文件</a>。</p>
+<p>明天就讓我們來更進階的利用<code>gin</code>來實作其他的 HTTP METHOD 吧！</p>
+<h2 id="參考資料"><a class="header" href="#參考資料">參考資料</a></h2>
+<ul>
+<li><a href="https://github.com/gin-gonic/gin">https://github.com/gin-gonic/gin</a></li>
+<li><a href="https://www.yoytang.com/go-gin-doc.html">https://www.yoytang.com/go-gin-doc.html</a></li>
+<li><a href="https://ithelp.ithome.com.tw/articles/10222711">https://ithelp.ithome.com.tw/articles/10222711</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day-04.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="part-2.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day-04.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="part-2.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

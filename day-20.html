@@ -1,0 +1,396 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day20 | 製作一個公開匿名聊天室 - 後端篇 - Go into Web！</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Go into Web！</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day20--製作一個公開匿名聊天室---後端篇"><a class="header" href="#day20--製作一個公開匿名聊天室---後端篇">Day20 | 製作一個公開匿名聊天室 - 後端篇</a></h1>
+<p>原文連結：<a href="https://ithelp.ithome.com.tw/articles/10240098">Day20 | 製作一個公開匿名聊天室 - 後端篇</a></p>
+<p>昨天將前端的部分寫好了，今天就讓我們將 Server 的部分處理好，建立一個公開的匿名聊天室吧！</p>
+<p>今天的範例主要是要修改昨天所寫的<code>main.go</code>，這邊我先將昨天的範例寫出來。</p>
+<pre><code class="language-go">package main
+
+import (
+	"github.com/gin-gonic/gin"
+	"net/http"
+)
+
+func main() {
+	r := gin.Default()
+	r.LoadHTMLGlob("template/html/*")
+	r.Static("/assets", "./template/assets")
+	r.GET("/", func(c *gin.Context) {
+		c.HTML(http.StatusOK, "index.html", nil)
+	})
+	r.Run(":5000")
+}
+</code></pre>
+<h2 id="melody"><a class="header" href="#melody">Melody</a></h2>
+<p>本次的範例<code>WebSocket</code>Server 的部分主要透過<code>melody</code>來處理。</p>
+<h3 id="簡介"><a class="header" href="#簡介">簡介</a></h3>
+<p>melody是基於由<code>gorilla</code>推出的websocket package所封裝，透過封裝好的簡易方法就可以體驗到 WebSocket 的強大功能。</p>
+<h3 id="安裝"><a class="header" href="#安裝">安裝</a></h3>
+<p>使用<code>go get</code>的指令進行安裝。</p>
+<pre><code class="language-swift">go get gopkg.in/olahol/melody.v1
+</code></pre>
+<p>本次也會利用<code>gin</code>來實作 server，因此也需要進行安裝。</p>
+<pre><code class="language-swift">go get github.com/gin-gonic/gin
+</code></pre>
+<h3 id="使用"><a class="header" href="#使用">使用</a></h3>
+<h4 id="建立-melody-物件"><a class="header" href="#建立-melody-物件">建立 melody 物件</a></h4>
+<p>使用<code>melody</code>前首先要先建立好相關的物件。</p>
+<pre><code class="language-css">m := melody.New()
+</code></pre>
+<h4 id="設定-websocket-routing"><a class="header" href="#設定-websocket-routing">設定 WebSocket Routing</a></h4>
+<p>接著我們使用<code>gin</code>來處理 routing，透過<code>melody</code>來處理連線的<code>request</code>。</p>
+<pre><code class="language-go">r.GET("/ws", func(c *gin.Context) {
+    m.HandleRequest(c.Writer, c.Request)
+})
+</code></pre>
+<p>這樣就可以完成<code>握手協定</code>拉，是的，使用<code>melody</code>就是可以這麼簡單的完成<code>websocket</code>的連線！</p>
+<h4 id="設定連線與連線處理"><a class="header" href="#設定連線與連線處理">設定連線與連線處理</a></h4>
+<p>因為連線與離線訊息我們都要透過傳送<code>message</code>的方式通知<code>client</code>端，因此我們要先設定訊息物件與相關方法</p>
+<h5 id="設定訊息物件與方法"><a class="header" href="#設定訊息物件與方法">設定訊息物件與方法</a></h5>
+<p>訊息物件會有三個屬性</p>
+<ul>
+<li>Event : 用來判斷訊息的類型</li>
+<li>Name : 用來紀錄傳送的使用者 ID</li>
+<li>Content : 訊息的內容 這邊透過<code>NewMessage</code>方法建立<code>Message</code>物件</li>
+</ul>
+<pre><code class="language-csharp">type Message struct {
+	Event   string `json:"event"`
+	Name    string `json:"name"`
+	Content string `json:"content"`
+}
+
+func NewMessage(event, name, content string) *Message {
+	return &amp;Message{
+		Event:   event,
+		Name:    name,
+		Content: content,
+	}
+}
+</code></pre>
+<p>由於透過 WebSocket 傳送訊息要使用<code>[]byte</code>格式，因此這邊我們也將轉換的方法進行封裝</p>
+<pre><code class="language-go">func (m *Message) GetByteMessage() []byte {
+	result, _ := json.Marshal(m)
+	return result
+}
+</code></pre>
+<h5 id="處理連線"><a class="header" href="#處理連線">處理連線</a></h5>
+<p>melody 有提供<code>HandleConnect</code>方法讓我們處理連線的<code>session</code>，我們這邊設定連線進來就發送一個<code>xxx 加入聊天室</code>的訊息給全部人</p>
+<pre><code class="language-css">m.HandleConnect(func(session *melody.Session) {
+    id := session.Request.URL.Query().Get("id")
+    m.Broadcast(NewMessage("other", id, "加入聊天室").GetByteMessage())
+})
+</code></pre>
+<h5 id="處理離線"><a class="header" href="#處理離線">處理離線</a></h5>
+<p>melody 有提供<code>HandleClose</code>方法讓我們處理離線的<code>session</code>，我們這邊設定離線就發送一個<code>xxx 離開聊天室</code>的訊息給全部人</p>
+<pre><code class="language-go">m.HandleClose(func(session *melody.Session, i int, s string) error {
+    id := session.Request.URL.Query().Get("id")
+    m.Broadcast(NewMessage("other", id, "離開聊天室").GetByteMessage())
+    return nil
+})
+</code></pre>
+<h4 id="設定訊息接收與處理"><a class="header" href="#設定訊息接收與處理">設定訊息接收與處理</a></h4>
+<p>完成連線與離線處理後，我們接著要處理由<code>client</code>傳送上來的<code>message</code>，這邊也透過由<code>melody</code>提供的<code>HandleMessage</code>來處理傳入的訊息，因為我們是公開的聊天室，所以透過<code>Broadcast</code>將所有連線的<code>client</code>發送傳入的訊息。</p>
+<pre><code class="language-go">m.HandleMessage(func(s *melody.Session, msg []byte) {
+    m.Broadcast(msg)
+})
+</code></pre>
+<h4 id="匯總"><a class="header" href="#匯總">匯總</a></h4>
+<p>目前<code>main.go</code>的整體程式如下</p>
+<pre><code class="language-go">package main
+
+import (
+	"encoding/json"
+	"github.com/gin-gonic/gin"
+	"gopkg.in/olahol/melody.v1"
+	"net/http"
+)
+
+type Message struct {
+	Event   string `json:"event"`
+	Name    string `json:"name"`
+	Content string `json:"content"`
+}
+
+func NewMessage(event, name, content string) *Message {
+	return &amp;Message{
+		Event:   event,
+		Name:    name,
+		Content: content,
+	}
+}
+
+func (m *Message) GetByteMessage() []byte {
+	result, _ := json.Marshal(m)
+	return result
+}
+
+func main() {
+	r := gin.Default()
+	r.LoadHTMLGlob("template/html/*")
+	r.Static("/assets", "./template/assets")
+	r.GET("/", func(c *gin.Context) {
+		c.HTML(http.StatusOK, "index.html", nil)
+	})
+
+	m := melody.New()
+	r.GET("/ws", func(c *gin.Context) {
+		m.HandleRequest(c.Writer, c.Request)
+	})
+
+	m.HandleMessage(func(s *melody.Session, msg []byte) {
+		m.Broadcast(msg)
+	})
+
+	m.HandleConnect(func(session *melody.Session) {
+		id := session.Request.URL.Query().Get("id")
+		m.Broadcast(NewMessage("other", id, "加入聊天室").GetByteMessage())
+	})
+
+	m.HandleClose(func(session *melody.Session, i int, s string) error {
+		id := session.Request.URL.Query().Get("id")
+		m.Broadcast(NewMessage("other", id, "離開聊天室").GetByteMessage())
+		return nil
+	})
+	r.Run(":5000")
+}
+</code></pre>
+<h2 id="測試"><a class="header" href="#測試">測試</a></h2>
+<h3 id="連線測試"><a class="header" href="#連線測試">連線測試</a></h3>
+<p>我們透過瀏覽器開啟兩個分頁，分別都連上<code>http://127.0.0.1:5000</code>這個網址，第二個分頁要可以看到 <img src="images/day-20-01.png" alt="image" /> 第一個分頁要可以看到 <img src="images/day-20-02.png" alt="image" /></p>
+<p>如果可以看到以上畫面就代表已經完成了連線測試！</p>
+<h3 id="訊息傳送測試"><a class="header" href="#訊息傳送測試">訊息傳送測試</a></h3>
+<p>連線測試完成後，我們接著測試訊息傳送的功能，分別在分頁1與分頁2 輸入訊息 按下<code>Enter</code>後，應該可以看到以下畫面 <img src="images/day-20-03.png" alt="image" /> 切換至分頁2 應該可以看到以下畫面 <img src="images/day-20-04.png" alt="image" /></p>
+<p>這邊可以交互測試，就可以體驗到 WebSocket 即時通訊的強大之處了！</p>
+<h3 id="離線測試"><a class="header" href="#離線測試">離線測試</a></h3>
+<p>最後我們來測試看看離線會有什麼效果，先將分頁2關閉，如果分頁1的畫面如下就代表離線測試通過拉！ [備註]一開始沒有存到圖，所以重開一次來測試QQ <img src="images/day-20-05.png" alt="image" /></p>
+<h2 id="小結"><a class="header" href="#小結">小結</a></h2>
+<p>通過這兩天簡單的實作後，發現要做一個基本的聊天室不難，但是要了解 WebSocket 的機制已經整體的生命週期，希望這次的分享有幫助到大家，謝謝！</p>
+<p>專案範例我放在<a href="https://github.com/codingXiang/simple_chat">這裡</a></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day-19.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day-21.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day-19.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day-21.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

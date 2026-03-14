@@ -1,0 +1,310 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day3 | Web 基礎原理介紹 - Go into Web！</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Go into Web！</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day3--web-基礎原理介紹"><a class="header" href="#day3--web-基礎原理介紹">Day3 | Web 基礎原理介紹</a></h1>
+<p>原文連結：<a href="https://ithelp.ithome.com.tw/articles/10233735">Day3 | Web 基礎原理介紹</a></p>
+<p>在真正開始進入<code>web</code>開發之前，我們必須要好好的理解 web 會用到的名詞與其運作原理，這樣在開發時才不會不清楚自己在做什麼，至於今天要說什麼呢，就讓我們繼續看下去～</p>
+<hr />
+<p>我們可以先了解一下，在瀏覽器的 search bar 中輸入網址按下 enter 到網頁顯示的這段過程中到底會發生了哪些事情，首先我們先看張圖 <img src="images/day-03-01.png" alt="image" /></p>
+<p>這張圖顯示了要透過網址存取一個網站的簡略流程，在這當中可以發現幾項資訊 1.客戶端（Client） 2.IP 3.網址（https://www.google.com） 4.DNS 5.網頁伺服器（Server） 6.Request 7.Response</p>
+<p>首先我們針對以上的名詞做非常非常簡單的定義</p>
+<h2 id="名詞定義"><a class="header" href="#名詞定義">名詞定義</a></h2>
+<h3 id="客戶端client"><a class="header" href="#客戶端client">客戶端（Client）</a></h3>
+<p>使用者用來存取網頁的應用程式，常見的像是由 Google 所提供的<code>chrome</code>、Mozilla 所提供的<code>Firefox</code>或是微軟的<code>Edge</code>，這些應用程式的作用在於與不同的網頁伺服器進行交流。</p>
+<p>【備註】整台電腦也可以稱為客戶端，因為我們不一定是使用瀏覽器對伺服器進行交流，像是我們可以透過 command line 輸入<code>curl https://www.google.com</code>進行存取，這時候客戶端就變成了<code>terminal</code>了。</p>
+<h3 id="ip"><a class="header" href="#ip">IP</a></h3>
+<p>我們經常聽人家說查到你的<code>IP</code>，那<code>IP</code>到底是一個什麼東西呢？其實<code>IP</code>就是<code>Internet Protocol</code>的縮寫，位於<a href="https://zh.wikipedia.org/wiki/OSI%E6%A8%A1%E5%9E%8B">OSI模型</a>中<a href="https://zh.wikipedia.org/wiki/%E7%BD%91%E7%BB%9C%E5%B1%82">網路層</a>裡一個通訊協定，每一台機器都會有一個獨立的 IP 位置，主要的功能在於讓網際網路中的 client 端可以找到我們，其實就把它想成是網際網路中的<code>門牌位置</code>即可。</p>
+<p>IP 的組成為四組數字（如下），每個數字中由小數點進行分隔</p>
+<pre><code class="language-undefined">125.227.112.3
+</code></pre>
+<p>關於更詳細的 IP 介紹大家可以到<a href="http://epaper.gotop.com.tw/pdf/ACA009700.pdf">這邊</a>來看。</p>
+<h3 id="dns"><a class="header" href="#dns">DNS</a></h3>
+<p>為<code>Domain Name System</code>的縮寫，主要的功用在於查詢並轉換<code>網址</code>與<code>IP</code>。</p>
+<p>詳細的 DNS 介紹大家可以到<a href="https://aws.amazon.com/tw/route53/what-is-dns/">這邊</a>來看。</p>
+<h3 id="網址"><a class="header" href="#網址">網址</a></h3>
+<p>用於轉換一個或是多個 IP 的位置，主要是因為 IP 位置又長又難記，因此使用了網址來進行轉換</p>
+<p>大家可以發現在網址之前都會<code>http://</code>或是<code>https://</code>的出現，那這是什麼呢？</p>
+<p>http 位於 OSI模型的第七層，是超文本傳輸協定（Hyper Text Transfer Protocol）的縮寫，主要的目的在於提供一種發佈與接收<code>html</code>頁面的方法。</p>
+<ul>
+<li><a href="https://medium.com/@lion6396643/http%E5%9F%BA%E6%9C%AC%E4%BB%8B%E7%B4%B9-42fcf9333285">http 基本介紹</a></li>
+<li><a href="https://tw.alphacamp.co/blog/http-https-difference">http 與 https 的差異</a>。</li>
+</ul>
+<h3 id="網頁伺服器"><a class="header" href="#網頁伺服器">網頁伺服器</a></h3>
+<p>廣義的定義為可以連線到網際網路、具 IP 位置並且可以處理外來 Request 的機器，常見的 Web Server 有<code>nginx</code>、<code>IIS</code>、<code>Apache</code>等等。</p>
+<p>【備註】伺服器不一定要具有對外的 IP，如果前面有一台負載平衡器的話就可以不需要，至於什麼是負載平衡器，這個未來我們會另外開一集單獨說明（老高口吻）。</p>
+<h3 id="request"><a class="header" href="#request">Request</a></h3>
+<p>在這邊我們所提的 Request 就是<code>Http 請求</code>，然而要執行請求有著特定的<code>方法</code>，以下分別介紹常見的幾種方法</p>
+<h4 id="get"><a class="header" href="#get">GET</a></h4>
+<p>用於<code>取得</code>特定資料，意思就是不對資料做任何的修改，基本上可以理解為單純要<code>看</code>資料所使用的方法。</p>
+<h4 id="post"><a class="header" href="#post">POST</a></h4>
+<p>用於<code>提交</code>資料，基本使用的情境就是在<code>建立</code>資料。</p>
+<h4 id="put"><a class="header" href="#put">PUT</a></h4>
+<p>用於<code>取代</code>現有資料，使用此方法必須將資料的內容完整的提交，沒有在提交內容中的資料會遺失。</p>
+<h4 id="patch"><a class="header" href="#patch">PATCH</a></h4>
+<p>用於<code>修改</code>資料，只需要提交要修改的內容即可。</p>
+<h4 id="delete"><a class="header" href="#delete">DELETE</a></h4>
+<p>用於<code>刪除</code>資料，使用此方法會刪除特定資源。</p>
+<h3 id="response"><a class="header" href="#response">Response</a></h3>
+<p>http 的回應通常都是以<code>status code</code>來分辨目前的情況如何，<code>status code</code>為 100 ~ 599 間的數字，基本上依照區間總共分為以下五種</p>
+<ol>
+<li>100 ~ 199：資訊回應</li>
+<li>200 ~ 299：成功回應</li>
+<li>300 ~ 399：重新導向</li>
+<li>400 ~ 499：client端錯誤</li>
+<li>500 ~ 599：伺服器端錯誤</li>
+</ol>
+<p>以下介紹常見的 Response</p>
+<h4 id="200-ok"><a class="header" href="#200-ok">200 OK</a></h4>
+<p>使用<code>HTTP GET</code>方法如果沒有問題都會回傳<code>200</code>，也就是沒有問題的拉！</p>
+<h4 id="201-created"><a class="header" href="#201-created">201 Created</a></h4>
+<p>使用<code>POST</code>、<code>PUT</code>或是<code>PATCH</code>方法時如果成功的話，都會回傳<code>201</code>，表示資源被成功的建立。</p>
+<h4 id="204-no-content"><a class="header" href="#204-no-content">204 No Content</a></h4>
+<p>使用<code>DELETE</code>方法如果成功執行，就會回傳<code>204</code>，表示資源被成功的刪除，沒有任何內容。</p>
+<p>更多的 Response 狀態可以參考<a href="https://developer.mozilla.org/zh-TW/docs/Web/HTTP/Status">這裡</a>。</p>
+<h2 id="流程說明"><a class="header" href="#流程說明">流程說明</a></h2>
+<p>名詞定義完之後，我們可以簡單的就一個透過瀏覽器發出<code>HTTP GET</code>請求到看到回應的流程做一個說明。</p>
+<p><img src="images/day-03-02.png" alt="image" /></p>
+<p>基本上發出請求後簡略的分成四個步驟（如上圖），以下我們分別講這四個動作在做什麼</p>
+<ol>
+<li>由使用者在瀏覽器中輸入網址，瀏覽器與透過 DNS 查詢到<code>https://www.google.com</code>的 IP 位置</li>
+<li>DNS 回傳 IP 給瀏覽器。</li>
+<li>瀏覽器收到 IP 位置後，對該 IP 位置發送<code>HTTP GET</code>請求。</li>
+<li>經由 Server 處理完請求之後，發送一個回應給客戶端，客戶端就按照接收到的回應呈現內容。</li>
+</ol>
+<h2 id="小結"><a class="header" href="#小結">小結</a></h2>
+<p>今天主要是跟大家分享在存取一個網站其實背後是做了很多動作的，了解了基本的 Web 概念後，明天我們可以正式的踏入 coding 的世界了，開始使用<code>Golang</code>開發一個簡單的 Web，大家拭目以待吧！</p>
+<p>【PS】開賽到了第三天，今天終於沒有壓線發文了QQ</p>
+<h2 id="參考資料"><a class="header" href="#參考資料">參考資料</a></h2>
+<ul>
+<li><a href="http://epaper.gotop.com.tw/pdf/ACA009700.pdf">http://epaper.gotop.com.tw/pdf/ACA009700.pdf</a></li>
+<li><a href="https://www.zcfy.cc/article/how-the-web-works-a-primer-for-newcomers-to-web-development-or-anyone-really">https://www.zcfy.cc/article/how-the-web-works-a-primer-for-newcomers-to-web-development-or-anyone-really</a></li>
+<li><a href="https://aws.amazon.com/tw/route53/what-is-dns/">https://aws.amazon.com/tw/route53/what-is-dns/</a></li>
+<li><a href="https://developer.mozilla.org/zh-TW/docs/Web/HTTP/Methods">https://developer.mozilla.org/zh-TW/docs/Web/HTTP/Methods</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day-02.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day-04.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day-02.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day-04.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

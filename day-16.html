@@ -1,0 +1,273 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day 16 | MongoDB - 好用的 NoSQL 資料庫 - Go into Web！</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Go into Web！</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day-16--mongodb---好用的-nosql-資料庫"><a class="header" href="#day-16--mongodb---好用的-nosql-資料庫">Day 16 | MongoDB - 好用的 NoSQL 資料庫</a></h1>
+<p>原文連結：<a href="https://ithelp.ithome.com.tw/articles/10238142">Day 16 | MongoDB - 好用的 NoSQL 資料庫</a></p>
+<p>資料庫的選擇不只有關聯式資料庫，根據情境的不同我們可能會選擇使用所謂的<code>NoSQL</code>來作為資料儲存的地方，其中<code>MongoDB</code>就是一個比較常在使用的<code>NoSQL</code>資料庫，今天就讓我們來聊聊使用<code>NoSQL</code>的情境與如何安裝吧！</p>
+<h2 id="nosql"><a class="header" href="#nosql">NoSQL</a></h2>
+<h3 id="什麼是-nosql"><a class="header" href="#什麼是-nosql">什麼是 NoSQL</a></h3>
+<p>NoSQL 的意思不是沒有 SQL 的意思，而是<code>Not Only SQL</code>，也就是不限定為「關聯式資料庫」的資料庫<code>統稱</code>，在操作上，而 NoSQL 本身並不支援使用 SQL，因此使用 NoSQL 通常都是在資料變動性較大、關聯複雜且靈活的情境。</p>
+<h3 id="為什麼要使用-nosql"><a class="header" href="#為什麼要使用-nosql">為什麼要使用 NoSQL</a></h3>
+<p>前面提到 NoSQL 有著靈活的特性，那詳細到底跟傳統的關聯式資料庫有什麼不同呢，以下整體三點：</p>
+<h4 id="不需要預設好資料的-schema-以及資料之間的關聯"><a class="header" href="#不需要預設好資料的-schema-以及資料之間的關聯">不需要預設好資料的 schema 以及資料之間的關聯</a></h4>
+<p>一般我們使用關聯式資料庫都要預先將資料的關聯設定好才能夠使用，在現在常常會出現原本沒有關連後來突然出現關聯的物件、或是同一類型的物件有著不同的屬性等等的情境出現，這時候用 NoSQL 就是一個比較好的選擇。</p>
+<h4 id="可以自由新增欄位不需要回頭修改過去的資料文件-document"><a class="header" href="#可以自由新增欄位不需要回頭修改過去的資料文件-document">可以自由新增欄位，不需要回頭修改過去的資料文件 (document)</a></h4>
+<p>同一種物件的資料格式可能會隨著時間不同逐漸地擴充或是與其他的不同，如果使用關聯式資料庫的話就要不斷的擴充欄位，這樣的作法可能會造成許多欄位是空值的浪費，使用 NoSQL 可以避免掉這種情況，如果特定物件有自己的專有屬性，就直接新增即可，不會影響到其他的物件，這樣的情境在爬蟲時特別好用。</p>
+<h4 id="可以自由定義資料文件-document-的結構"><a class="header" href="#可以自由定義資料文件-document-的結構">可以自由定義資料文件 (document) 的結構</a></h4>
+<p>承如上面兩點所描述，NoSQL 可以讓每個物件的格式都不同，因為儲存是用<code>json</code>格式儲存，因此我們可以自由的定義物件內的結構。</p>
+<h2 id="mongodb-介紹與安裝"><a class="header" href="#mongodb-介紹與安裝">MongoDB 介紹與安裝</a></h2>
+<h3 id="mongodb-是什麼"><a class="header" href="#mongodb-是什麼">MongoDB 是什麼</a></h3>
+<p><img src="images/day-16-01.png" alt="image" /> 如果對 NoSQL 有耳聞過的人基本上應該都會聽過<code>MongoDB</code>的大名，從上圖 db-engines 整理的排名豬可以看出<code>MongoDB</code>是目前最多人使用的 NoSQL 資料庫，很非常多的社群再討論，本身使用<code>C++</code>撰寫，因此不用擔心他運行的速度，</p>
+<h3 id="安裝本範例是使用-mac"><a class="header" href="#安裝本範例是使用-mac">安裝（本範例是使用 mac）</a></h3>
+<h4 id="安裝-homebrew"><a class="header" href="#安裝-homebrew">安裝 Homebrew</a></h4>
+<p>在 mac 上安裝套件我推薦使用<code>Homebrew</code>來安裝，我們可以透過以下指令輕鬆的安裝</p>
+<pre><code class="language-bash">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
+</code></pre>
+<h4 id="更新-homebrew"><a class="header" href="#更新-homebrew">更新 Homebrew</a></h4>
+<p>我們先把<code>Homebrew</code>更新，這樣在下載 package 時才會載到最新版本</p>
+<pre><code class="language-sql">brew update
+</code></pre>
+<h4 id="安裝-mongodb"><a class="header" href="#安裝-mongodb">安裝 MongoDB</a></h4>
+<p>接著非常簡單，只要透過<code>brew</code>指令安裝<code>mongodb</code>就可以將他安裝在本機環境了</p>
+<pre><code class="language-undefined">brew install mongodb
+</code></pre>
+<h4 id="client-端安裝"><a class="header" href="#client-端安裝">client 端安裝</a></h4>
+<p>安裝完 MongDB 後除了使用 cli 存取外，我推薦使用官方的套件 -<a href="https://www.mongodb.com/products/compass">compass</a></p>
+<p><img src="images/day-16-02.png" alt="image" /> 如上圖，安裝<code>compass</code>非常簡單，只要在<a href="https://www.mongodb.com/try/download/compass">這裡</a>選擇版本、作業系統後，按下<code>Download</code>即可下載安裝檔，載完安裝檔後直接點選<code>下一步</code>安裝到底即可。</p>
+<p>安裝完成後，開啟的畫面如下。 <img src="images/day-16-03.png" alt="image" /></p>
+<h3 id="透過-compass-連線至-mongodb"><a class="header" href="#透過-compass-連線至-mongodb">透過 compass 連線至 MongoDB</a></h3>
+<p><img src="images/day-16-04.png" alt="image" /> 如上圖，填寫好相關的連線資訊後按下<code>connect</code>按鈕即可連線，如果連線成功的話會出現下面這樣的畫面。 <img src="images/day-16-05.png" alt="image" /></p>
+<h2 id="小結"><a class="header" href="#小結">小結</a></h2>
+<p>今天先跟大家聊聊關於 NoSQL 與 MongoDB 的一些基本觀念與環境，明天我們再來看看怎麼使用 golang 連線到 MongoDB 並且進行資料存取吧</p>
+<h2 id="參考"><a class="header" href="#參考">參考</a></h2>
+<ul>
+<li><a href="https://tw.alphacamp.co/blog/sql-nosql-database-dbms-introduction">https://tw.alphacamp.co/blog/sql-nosql-database-dbms-introduction</a></li>
+<li><a href="https://ithelp.ithome.com.tw/articles/10205527">https://ithelp.ithome.com.tw/articles/10205527</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day-15.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day-17.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day-15.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day-17.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

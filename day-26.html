@@ -1,0 +1,487 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day26 | 使用 Docker 封裝與運行 Go 程式（二） - Go into Web！</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Go into Web！</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day26--使用-docker-封裝與運行-go-程式二"><a class="header" href="#day26--使用-docker-封裝與運行-go-程式二">Day26 | 使用 Docker 封裝與運行 Go 程式（二）</a></h1>
+<p>原文連結：<a href="https://ithelp.ithome.com.tw/articles/10240357">Day26 | 使用 Docker 封裝與運行 Go 程式（二）</a></p>
+<p>昨天我們成功地利用 Dockerfile 打包了一個 image，但是關於 image 的大小與打包的流程都可以做最佳化，今天就來修改昨天的專案，繼續的往最佳化之路邁進吧！</p>
+<h2 id="範例專案"><a class="header" href="#範例專案">範例專案</a></h2>
+<p>昨天的專案完成如下 <a href="https://github.com/codingXiang/random_anonymous_chat/tree/docker">https://github.com/codingXiang/random_anonymous_chat/tree/docker</a></p>
+<h2 id="makefile"><a class="header" href="#makefile">Makefile</a></h2>
+<p>這邊我們不會對<code>make</code>指令多最描述，以興趣的朋友可以看<a href="https://mropengate.blogspot.com/2018/01/makefile.html">這裡</a>的介紹。</p>
+<p>透過<code>Makefile</code>可以使得開發與發布更為方便且迅速，以下在<code>Makefile</code>中編寫</p>
+<h3 id="變數"><a class="header" href="#變數">變數</a></h3>
+<h4 id="go-相關指令"><a class="header" href="#go-相關指令">GO 相關指令</a></h4>
+<p>透過變數將<code>go</code>的相關指令進行封裝</p>
+<pre><code class="language-ini">GO_CMD=go
+GO_BUILD=$(GO_CMD) build
+GO_CLEAN=$(GO_CMD) clean
+GO_TEST=$(GO_CMD) test
+GO_GET=$(GO_CMD) get
+GO_VET=$(GO_CMD) vet
+GO_RUN=$(GO_CMD) run
+GO_MOD_DEP=$(GO_CMD) mod download
+ALL_PATH=./...
+</code></pre>
+<h4 id="編譯檔定義"><a class="header" href="#編譯檔定義">編譯檔定義</a></h4>
+<p>將輸出的編譯檔也定義成變數</p>
+<pre><code class="language-ini">BINARY_NAME=app
+UNPACK_PATH=$$path
+</code></pre>
+<h4 id="docker-相關指令"><a class="header" href="#docker-相關指令">Docker 相關指令</a></h4>
+<p>將<code>docker</code>相關指令定義成變數</p>
+<pre><code class="language-ini">DOCKER_CMD=docker
+DOCKER_BUILD=$(DOCKER_CMD) build
+DOCKER_PUSH=$(DOCKER_CMD) push
+DOCKER_IMAGE_NAME=random_anonymous_chat
+</code></pre>
+<h3 id="target"><a class="header" href="#target">Target</a></h3>
+<p>通過不同的<code>target</code>實現系列的步驟</p>
+<h4 id="go"><a class="header" href="#go">Go</a></h4>
+<p>將 go 相關情境封裝成 target</p>
+<pre><code class="language-makefile">deps:
+	$(GO_MOD_DEP)
+test:
+	$(GO_TEST) -v $(ALL_PATH) -cover
+build:
+	$(GO_BUILD) -o $(BINARY_NAME)
+run:
+	$(GO_RUN) main.go
+clean:
+	$(GO_CLEAN)
+	rm -f $(BINARY_NAME)
+pack:
+	tar -cvzf $(BINARY_NAME)-v$(VERSION).tar.gz $(BINARY_NAME) ./config ./template
+unpack:
+	tar -zxf $(BINARY_NAME).tar.gz -C $(UNPACK_PATH)
+</code></pre>
+<h4 id="docker"><a class="header" href="#docker">docker</a></h4>
+<p>將 docker 相關情境封裝成 target</p>
+<pre><code class="language-makefile">docker_build:
+	@echo "開始打包 Docker Image - $(DOCKER_FULL_IMAGE)"
+	$(DOCKER_BUILD) -t $(DOCKER_IMAGE_NAME) .
+docker_push:
+	@echo "開始 push docker image - $(DOCKER_FULL_IMAGE)"
+	$(DOCKER_PUSH) $(DOCKER_IMAGE_NAME)
+</code></pre>
+<h3 id="總結"><a class="header" href="#總結">總結</a></h3>
+<p>完整的 makefile 如下</p>
+<pre><code class="language-makefile">GO_CMD=go
+GO_BUILD=$(GO_CMD) build
+GO_CLEAN=$(GO_CMD) clean
+GO_TEST=$(GO_CMD) test
+GO_GET=$(GO_CMD) get
+GO_VET=$(GO_CMD) vet
+GO_RUN=$(GO_CMD) run
+GO_MOD_DEP=$(GO_CMD) mod download
+ALL_PATH=./...
+
+BINARY_NAME=app
+UNPACK_PATH=$$path
+
+DOCKER_CMD=docker
+DOCKER_BUILD=$(DOCKER_CMD) build
+DOCKER_PUSH=$(DOCKER_CMD) push
+DOCKER_IMAGE_NAME=random_anonymous_chat
+
+deps:
+	$(GO_MOD_DEP)
+test:
+	$(GO_TEST) -v $(ALL_PATH) -cover
+build:
+	$(GO_BUILD) -o $(BINARY_NAME)
+run:
+	$(GO_RUN) main.go
+clean:
+	$(GO_CLEAN)
+	rm -f $(BINARY_NAME)
+pack:
+	tar -cvzf $(BINARY_NAME)-v$(VERSION).tar.gz $(BINARY_NAME) ./config ./template
+unpack:
+	tar -zxf $(BINARY_NAME).tar.gz -C $(UNPACK_PATH)
+docker_build:
+	@echo "開始打包 Docker Image - $(DOCKER_FULL_IMAGE)"
+	$(DOCKER_BUILD) -t $(DOCKER_IMAGE_NAME) .
+docker_push:
+	@echo "開始 push docker image - $(DOCKER_FULL_IMAGE)"
+	$(DOCKER_PUSH) $(DOCKER_IMAGE_NAME)
+</code></pre>
+<h3 id="測試"><a class="header" href="#測試">測試</a></h3>
+<p>可以直接通過<code>make docker_build</code>進行打包</p>
+<h2 id="修改原本的-dockerfile"><a class="header" href="#修改原本的-dockerfile">修改原本的 Dockerfile</a></h2>
+<p>原先的 dockerfile 有幾個地方可以進行修改，分別為：</p>
+<ol>
+<li>將 FROM 的 base image 縮小</li>
+<li>透過<code>muti-stage</code>的機制將包完的檔案放置另一個 image 內</li>
+</ol>
+<p>以下針對這兩個步驟一一說明</p>
+<h3 id="將-from-的-base-image-縮小"><a class="header" href="#將-from-的-base-image-縮小">將 FROM 的 base image 縮小</a></h3>
+<p>一開始我們選用的是 完整的 golang image，但是在打包的時候我們可以選擇<code>alpine</code>版本的，這樣的 image 會小很多，因為<code>alpine</code>是<code>linux</code>推出的極小 OS。</p>
+<p>直接將<code>FROM</code>的部分改為<code>codingxiang/go_vc</code></p>
+<pre><code class="language-css">FROM  golang:alpine
+</code></pre>
+<h3 id="透過muti-stage的機制將包完的檔案放置另一個-image-內"><a class="header" href="#透過muti-stage的機制將包完的檔案放置另一個-image-內">透過<code>muti-stage</code>的機制將包完的檔案放置另一個 image 內</a></h3>
+<p>關於<code>muti-stage</code>的部分有興趣的朋友可以參考<a href="https://tachingchen.com/tw/blog/docker-multi-stage-builds/">這裡</a></p>
+<p>由於 Go 在編譯後就是一個 binary 的執行檔，也就是可以不用有 go 的環境也可以執行，因此透過<code>mulit-stage</code>的方式來打包是一個不錯的選擇，這邊我們將整個流程分成 3 個 stage：</p>
+<p>Stage1 : 用來 download 相依套件 Stage2 : 用來 build binary Stage3 : 真正可執行的 Docker Image</p>
+<p>就讓我們一個一個來吧</p>
+<h4 id="stage1"><a class="header" href="#stage1">Stage1</a></h4>
+<p>Stage1 的部分主要是用來下載相依套件，而相依套件是透過<code>go.mod</code>與<code>go.sum</code>兩個檔案所決定要下載哪些，因此在此 stage 只要將這兩個檔案複製進來即可 [備註] FROM 後面的<code>AS</code>是用來定義此 stage 的內容，其他的 stage 可以透過此識別碼來取得裡面的內容</p>
+<pre><code class="language-bash">FROM    codingxiang/go_vc AS stage1
+ENV     RUN_PATH=/app PROJ_PATH=/build
+RUN     mkdir -p $RUN_PATH
+WORKDIR $RUN_PATH
+ENV     GO111MODULE=on
+COPY    go.mod .
+COPY    go.sum .
+RUN     go mod download
+</code></pre>
+<h4 id="stage2"><a class="header" href="#stage2">Stage2</a></h4>
+<p>Stage2 的部分主要用來編譯，因此要先繼承 stage1 的內容</p>
+<pre><code class="language-vbnet">FROM    stage1 AS stage2
+</code></pre>
+<p>接著設定角色為 root</p>
+<pre><code class="language-sql">USER    root
+</code></pre>
+<p>接著將外部的其他檔案 COPY 到 Container 內並且設定 WORKDIR 為<code>$PROJ_PATH</code></p>
+<pre><code class="language-bash">ADD     . $PROJ_PATH
+WORKDIR $PROJ_PATH
+</code></pre>
+<p>因為有寫好 makefile，所以只要呼叫 Makefile 內的<code>target</code>即可，這邊有三個步驟要執行，依序為</p>
+<ol>
+<li>打包</li>
+<li>封裝成 tar</li>
+<li>解壓縮 tar 到特定目錄 因此可以寫成以下</li>
+</ol>
+<pre><code class="language-perl">RUN     make build pack unpack path=$RUN_PATH
+</code></pre>
+<p>整個 Stage2 的語法如下：</p>
+<pre><code class="language-perl">FROM    stage1 AS stage2
+USER    root
+ADD     . $PROJ_PATH
+WORKDIR $PROJ_PATH
+RUN     make build pack unpack path=$RUN_PATH
+</code></pre>
+<h4 id="stage3"><a class="header" href="#stage3">Stage3</a></h4>
+<p>最後要來將編譯好的檔案放置到完全空的 image 中執行，因為這樣可以省去非常多的空間。</p>
+<p>FROM 的部分選用<code>alpine</code>且 USER 選用<code>root</code>，這個之前提到過，是目前最小的<code>OS</code>Image 了</p>
+<pre><code class="language-sql">FROM    alpine
+USER    root
+</code></pre>
+<p>定義執行路徑為環境變數並且同時建立，執行路徑為<code>/app</code></p>
+<pre><code class="language-bash">ENV     RUN_PATH=/app
+RUN     mkdir -p $RUN_PATH
+</code></pre>
+<p>複製<code>stage2</code>編號好的檔案至此</p>
+<pre><code class="language-bash">COPY    --from=stage2 ${RUN_PATH} ${RUN_PATH}
+</code></pre>
+<p>最後定義執行路徑為<code>/app</code>，程式進入點為<code>./app</code>這個 binary</p>
+<pre><code class="language-bash">WORKDIR ${RUN_PATH}
+ENTRYPOINT ["./app"]
+</code></pre>
+<p>整個 Stage3 的語法如下：</p>
+<pre><code class="language-bash">FROM    alpine
+USER    root
+ENV     RUN_PATH=/app
+RUN     mkdir -p $RUN_PATH
+COPY    --from=stage2 ${RUN_PATH} ${RUN_PATH}
+WORKDIR ${RUN_PATH}
+ENTRYPOINT ["./app"]
+</code></pre>
+<h2 id="測試-1"><a class="header" href="#測試-1">測試</a></h2>
+<p>執行<code>make docker_build</code>的指令，會獲得結果如下</p>
+<pre><code class="language-lua">Sending build context to Docker daemon  286.7kB
+Step 1/20 : FROM    codingxiang/go_vc AS stage1
+ ---&gt; f3e1d12b7aff
+Step 2/20 : ENV     RUN_PATH=/app PROJ_PATH=/build
+ ---&gt; Using cache
+ ---&gt; 63318e54be20
+Step 3/20 : RUN     mkdir -p $RUN_PATH
+ ---&gt; Using cache
+ ---&gt; b03acc57efea
+Step 4/20 : WORKDIR $RUN_PATH
+ ---&gt; Using cache
+ ---&gt; 9f53c01fb72b
+Step 5/20 : ENV     GO111MODULE=on
+ ---&gt; Using cache
+ ---&gt; d4d3b5c6b45b
+Step 6/20 : COPY    go.mod .
+ ---&gt; Using cache
+ ---&gt; edf9008a4cb1
+Step 7/20 : COPY    go.sum .
+ ---&gt; Using cache
+ ---&gt; 5ba7a0b07900
+Step 8/20 : RUN     go mod download
+ ---&gt; Using cache
+ ---&gt; 718c688752f8
+Step 9/20 : FROM    stage1 AS stage2
+ ---&gt; 718c688752f8
+Step 10/20 : USER    root
+ ---&gt; Using cache
+ ---&gt; e55e5b803080
+Step 11/20 : ADD     . $PROJ_PATH
+ ---&gt; Using cache
+ ---&gt; 5a7ac1599142
+Step 12/20 : WORKDIR $PROJ_PATH
+ ---&gt; Using cache
+ ---&gt; b32bcb01f9e9
+Step 13/20 : RUN     make build pack unpack path=$RUN_PATH
+ ---&gt; Using cache
+ ---&gt; 58cfaef333ed
+Step 14/20 : FROM    alpine
+ ---&gt; a24bb4013296
+Step 15/20 : USER    root
+ ---&gt; Using cache
+ ---&gt; e55d31193b1c
+Step 16/20 : ENV     RUN_PATH=/app
+ ---&gt; Using cache
+ ---&gt; c3052518d3f6
+Step 17/20 : RUN     mkdir -p $RUN_PATH
+ ---&gt; Using cache
+ ---&gt; 887503deae49
+Step 18/20 : COPY    --from=stage2 ${RUN_PATH} ${RUN_PATH}
+ ---&gt; Using cache
+ ---&gt; d80087020e62
+Step 19/20 : WORKDIR ${RUN_PATH}
+ ---&gt; Using cache
+ ---&gt; 6ebd7a6b6288
+Step 20/20 : ENTRYPOINT ["./app"]
+ ---&gt; Using cache
+ ---&gt; 463359743e6b
+Successfully built 463359743e6b
+Successfully tagged random_anonymous_chat:latest
+</code></pre>
+<p>因為我已經執行過了，所以可以看到每一層 layer 都是寫<code>Using cache</code></p>
+<p>可以透過<code>docker images</code>來查看目前 build 的 image 大小</p>
+<pre><code class="language-undefined">REPOSITORY                                           TAG                                              IMAGE ID            CREATED             SIZE
+random_anonymous_chat                                latest                                           463359743e6b        16 minutes ago      27.5MB
+</code></pre>
+<h2 id="小結"><a class="header" href="#小結">小結</a></h2>
+<p>從結果可以發現，透過今天這些流程的最佳化，將原先<code>1.2G</code>大小的 Image 縮小至<code>27.5MB</code>，整個縮小了許多，也因為使用了<code>multi-stage</code>的機制，所以如果沒有新的相依套件的話，在 build stage1 時就會使用上次的 cache，整體的速度也加快許多。</p>
+<p>從明天開始我們花點時間說一下關於 CI 要怎麼做吧！</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day-25.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day-27.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day-25.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day-27.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

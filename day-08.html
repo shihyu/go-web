@@ -1,0 +1,499 @@
+<!DOCTYPE HTML>
+<html lang="zh-TW" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day8 | 使用 ORM 與資料庫進行互動 - Go into Web！</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Go into Web！</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day8--使用-orm-與資料庫進行互動"><a class="header" href="#day8--使用-orm-與資料庫進行互動">Day8 | 使用 ORM 與資料庫進行互動</a></h1>
+<p>原文連結：<a href="https://ithelp.ithome.com.tw/articles/10234820">Day8 | 使用 ORM 與資料庫進行互動</a></p>
+<p>昨天我們使用<code>driver</code>與<code>mysql</code>進行互動，但在使用的時候會發現，做任何動作都必須使用<code>raw SQL</code>，這樣可能會有幾個問題產生</p>
+<ul>
+<li>在開發網頁時很容易被以<code>SQL Injection</code>的方式攻擊</li>
+<li>使用不同類型的資料庫全部語法都要改過</li>
+</ul>
+<p>因此，我們今天會說明如何使用<code>ORM</code>來解決以上的問題。</p>
+<h2 id="什麼是-orm"><a class="header" href="#什麼是-orm">什麼是 ORM</a></h2>
+<p>ORM 為<code>Object Relation Mapping</code>的縮寫，翻譯過來就是<strong>物件關聯對映</strong>。</p>
+<p>簡單來說，就是<code>將程式物件對應到資料庫內容的一種抽象化技術</code>，為什麼要進行抽象化呢，主要的原因為當我們在進行開發時，主要專注在物件的描述即可，不用關注底層是使用何種資料庫，也就是在<strong>程式碼不變的情況下我們可以任意切換使用不同的資料庫</strong>。</p>
+<p>而<code>ORM</code>有著其他的優點，接下來會一一的介紹</p>
+<h3 id="大量減少重複的-sql-語句"><a class="header" href="#大量減少重複的-sql-語句">大量減少重複的 SQL 語句</a></h3>
+<p>對於資料庫的操作最常使用的就是 CRUD，也就是所謂的<code>insert</code>,<code>select</code>,<code>update</code>與<code>delete</code>，然而如果在操作不同的 table 時就會重複的使用到這些語法，ORM 這些語法進行封裝，我們只要呼叫對應的方法就可以重複使用了。</p>
+<h3 id="安全性"><a class="header" href="#安全性">安全性</a></h3>
+<p>直接使用 SQL 語句來操作資料庫，最常見的資安漏洞就是被使用<code>SQL Injection</code>的方式攻擊，<code>SQL Injection</code>就是利用輸入的字串中夾帶 SQL 語句，導致資料庫在執行時被入侵或是破壞，以下為<code>SQL Injection</code>的情境</p>
+<p>假設我們要查詢<code>users</code>這張 table，將 Id 當作是 Input，因此設計了一個 Select 語法如下</p>
+<pre><code class="language-sql">SELECT * FROM users WHERE Id = &lt;id&gt;;
+</code></pre>
+<p>一般而言就是輸入id，但透過<code>SQL Injection</code>的方式只需要在輸入的時候多加上<code>OR 1=1</code>就可以撈出所有的資料，用這種方式跳過驗證。</p>
+<p><code>ORM</code>要避免<code>SQL Injection</code>的情況出現，多半會使用判斷輸入的字串是否有問題等方式處理，因此，使用 ORM 可以增加整體的安全性是毋庸置疑的。</p>
+<h3 id="降低耦合力"><a class="header" href="#降低耦合力">降低耦合力</a></h3>
+<p>使用 ORM 在開發時只要好好的面對物件即可，無需關注到原生的 SQL 需要怎麼下，在轉換不同類型的資料庫時也不用修改程式，可以大幅的降低程式與資料庫之間的耦合力。</p>
+<p>講到這裡，相信大家對於 ORM 已經有基礎的理解了，接下來我們開始使用吧！</p>
+<h2 id="使用-orm"><a class="header" href="#使用-orm">使用 ORM</a></h2>
+<p>目前 golang 有需多開源的 ORM 可以使用，詳細的部分可以參考<a href="https://segmentfault.com/a/1190000015606291">這裡</a>。 我自己是選用<code>gorm</code>，主要是因為他的文件非常完整與可以支援熱加載（Eager loading），還可以進行<code>Auto Migrations</code>，接下來就讓我們開始使用<code>gorm</code>吧</p>
+<h3 id="安裝"><a class="header" href="#安裝">安裝</a></h3>
+<p>使用 gorm 非常簡單，只要透過<code>go get</code>的方法進行安裝，同時也要安裝由 gorm 官方所提供的<code>driver</code>，這邊以<code>mysql</code>為例</p>
+<pre><code class="language-swift">go get -u gorm.io/gorm
+go get -u gorm.io/driver/mysql
+</code></pre>
+<h3 id="連線"><a class="header" href="#連線">連線</a></h3>
+<p>在使用以前要先進行<code>import</code>，匯入 gorm 與 mysql driver</p>
+<pre><code class="language-go">import (
+  "gorm.io/driver/mysql"
+  "gorm.io/gorm"
+)
+</code></pre>
+<p>接著我們將連線的資訊設定為常數</p>
+<pre><code class="language-csharp">const (
+	USERNAME = "demo1"
+	PASSWORD = "demo123"
+	NETWORK = "tcp"
+	SERVER = "127.0.0.1"
+	PORT = 3306
+	DATABASE = "demo"
+)
+</code></pre>
+<p>透過<code>gorm</code>連線到資料庫與昨天講的 driver 非常相似，都是透過<code>dsn</code>進行連線</p>
+<pre><code class="language-css">dsn := fmt.Sprintf("%s:%s@%s(%s:%d)/%s?charset=utf8mb4&amp;parseTime=True&amp;loc=Local",USERNAME,PASSWORD,NETWORK,SERVER,PORT,DATABASE)
+_, err := gorm.Open(mysql.Open(dsn), &amp;gorm.Config{})
+</code></pre>
+<p>檢查資料庫是否連線正常</p>
+<pre><code class="language-if">panic("使用 gorm 連線 DB 發生錯誤，原因為 " + err.Error())
+}
+</code></pre>
+<p>整體的連線程式會像這樣</p>
+<pre><code class="language-go">package main
+
+import (
+	"fmt"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm"
+)
+
+const (
+	USERNAME = "demo"
+	PASSWORD = "demo123"
+	NETWORK  = "tcp"
+	SERVER   = "127.0.0.1"
+	PORT     = 3306
+	DATABASE = "demo"
+)
+
+func main() {
+	dsn := fmt.Sprintf("%s:%s@%s(%s:%d)/%s?charset=utf8mb4&amp;parseTime=True&amp;loc=Local",USERNAME,PASSWORD,NETWORK,SERVER,PORT,DATABASE)
+	_, err := gorm.Open(mysql.Open(dsn), &amp;gorm.Config{})
+	if err != nil {
+		panic("使用 gorm 連線 DB 發生錯誤，原因為 " + err.Error())
+	}
+}
+</code></pre>
+<p>執行後如果沒有任何錯誤訊息代表連線成功拉！</p>
+<h3 id="建立-data-model"><a class="header" href="#建立-data-model">建立 Data Model</a></h3>
+<p>使用 ORM 顧名思義就是要使用 Object，因此我們先來設定一個名為 user 的 struct</p>
+<pre><code class="language-go">type User struct {
+	ID       int64  `json:"id" gorm:"primary_key;auto_increase'"`
+	Username string `json:"username"`
+	Password string `json:""`
+}
+</code></pre>
+<p>要將 struct mapping 到資料庫的內容，必須要使用<code>gorm</code>的 tag，tag 詳細內容可以參考<a href="https://gorm.io/docs/models.html">這裡</a>。</p>
+<h3 id="透過-data-model-建立-table"><a class="header" href="#透過-data-model-建立-table">透過 Data Model 建立 Table</a></h3>
+<p>接著我們可以使用 gorm 內建的<code>AutoMigrate</code>方法進行 Table 的建立，很多人一定想問，為什麼要使用 AutoMigrate 方法呢，因為使用這個方法就可以在沒有 Table 時新增，Table 有更動時自動更新，因此選用這個方法</p>
+<pre><code class="language-go">if err := db.AutoMigrate(new(User)); err != nil {
+    panic("資料庫 Migrate 失敗，原因為 " + err.Error())
+}
+</code></pre>
+<p>我們可以將整體修改為這樣</p>
+<pre><code class="language-go">package main
+
+import (
+	"fmt"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm"
+)
+
+const (
+	USERNAME = "demo"
+	PASSWORD = "demo123"
+	NETWORK  = "tcp"
+	SERVER   = "127.0.0.1"
+	PORT     = 3306
+	DATABASE = "demo"
+)
+
+type User struct {
+	ID       int64  `json:"id" gorm:"primary_key;auto_increase'"`
+	Username string `json:"username"`
+	Password string `json:""`
+}
+
+func main() {
+	dsn := fmt.Sprintf("%s:%s@%s(%s:%d)/%s?charset=utf8mb4&amp;parseTime=True&amp;loc=Local", USERNAME, PASSWORD, NETWORK, SERVER, PORT, DATABASE)
+	db, err := gorm.Open(mysql.Open(dsn), &amp;gorm.Config{})
+	if err != nil {
+		panic("使用 gorm 連線 DB 發生錯誤，原因為 " + err.Error())
+	}
+
+    if err := db.AutoMigrate(new(User)); err != nil {
+		panic("資料庫 Migrate 失敗，原因為 " + err.Error())
+	}
+}
+</code></pre>
+<p>執行出來的結果如果沒有跳出錯誤訊息代表成功的建立 Table 了，我們可以透過任何資料庫管理工具查看結果是否正確。</p>
+<h3 id="新增資料"><a class="header" href="#新增資料">新增資料</a></h3>
+<p>新增資料變得非常的簡單，只要建立一個新的物件後，呼叫 gorm 所提供的<code>Create</code>方法即可，我們建立一個名為<code>CreateUser</code>的方法</p>
+<pre><code class="language-go">func CreateUser(db *gorm.DB, user *User) error {
+	return db.Create(user).Error
+}
+</code></pre>
+<p>之後修改<code>main</code>方法，建立一個<code>User</code>物件後呼叫此方法</p>
+<pre><code class="language-go">package main
+
+import (
+	"fmt"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm"
+)
+
+const (
+	USERNAME = "demo"
+	PASSWORD = "demo123"
+	NETWORK  = "tcp"
+	SERVER   = "127.0.0.1"
+	PORT     = 3306
+	DATABASE = "demo"
+)
+
+type User struct {
+	ID       int64  `json:"id" gorm:"primary_key;auto_increase'"`
+	Username string `json:"username"`
+	Password string `json:""`
+}
+
+func main() {
+	dsn := fmt.Sprintf("%s:%s@%s(%s:%d)/%s?charset=utf8mb4&amp;parseTime=True&amp;loc=Local", USERNAME, PASSWORD, NETWORK, SERVER, PORT, DATABASE)
+	db, err := gorm.Open(mysql.Open(dsn), &amp;gorm.Config{})
+	if err != nil {
+		panic("使用 gorm 連線 DB 發生錯誤，原因為 " + err.Error())
+	}
+
+    if err := db.AutoMigrate(new(User)); err != nil {
+		panic("資料庫 Migrate 失敗，原因為 " + err.Error())
+	}
+    user := &amp;User{
+		Username: "test",
+		Password: "test",
+	}
+    if err := CreateUser(db, user)); err != nil {
+		panic("資料庫 Migrate 失敗，原因為 " + err.Error())
+	}
+}
+func CreateUser(db *gorm.DB, user *User) error {
+	return db.Create(user).Error
+}
+</code></pre>
+<p>執行出來的結果如果沒有跳出錯誤訊息代表成功的建立 User 了，我們可以透過任何資料庫管理工具查看結果是否正確。</p>
+<h3 id="查詢資料"><a class="header" href="#查詢資料">查詢資料</a></h3>
+<p>查詢的部分更為簡單，<code>gorm</code>本身有提供<code>First</code>與<code>Find</code>方法，分別用於查詢一筆資料或是多筆資料，我們使用<code>First</code>進行測試，新增一個方法名為<code>FindUser</code>，將<code>db</code>與<code>id</code>當作參數，回傳<code>User</code></p>
+<pre><code class="language-go">func FindUser(db *gorm.DB, id int64) (*User, error) {
+	user := new(User)
+	user.ID = id
+	err := db.First(&amp;user).Error
+	return user, err
+}
+</code></pre>
+<p>之後修改<code>main</code>方法，設定要查詢<code>id</code>為<code>1</code></p>
+<pre><code class="language-go">package main
+
+import (
+	"fmt"
+	"gorm.io/driver/mysql"
+	"gorm.io/gorm"
+	"log"
+)
+
+const (
+	USERNAME = "demo"
+	PASSWORD = "demo123"
+	NETWORK  = "tcp"
+	SERVER   = "127.0.0.1"
+	PORT     = 3306
+	DATABASE = "demo"
+)
+
+type User struct {
+	ID       int64  `json:"id" gorm:"primary_key;auto_increase'"`
+	Username string `json:"username"`
+	Password string `json:""`
+}
+
+func main() {
+	dsn := fmt.Sprintf("%s:%s@%s(%s:%d)/%s?charset=utf8mb4&amp;parseTime=True&amp;loc=Local", USERNAME, PASSWORD, NETWORK, SERVER, PORT, DATABASE)
+	db, err := gorm.Open(mysql.Open(dsn), &amp;gorm.Config{})
+	if err != nil {
+		panic("使用 gorm 連線 DB 發生錯誤，原因為 " + err.Error())
+	}
+
+	if err := db.AutoMigrate(new(User)); err != nil {
+		panic("資料庫 Migrate 失敗，原因為 " + err.Error())
+	}
+	user := &amp;User{
+		Username: "test",
+		Password: "test",
+	}
+	if err := CreateUser(db, user);err != nil {
+		panic("新增 user 失敗，原因為 " + err.Error())
+	}
+
+	if user, err := FindUser(db, 1); err == nil {
+		log.Println("查詢到 User 為 ", user)
+	} else {
+		panic("查詢 user 失敗，原因為 " + err.Error())
+	}
+}
+
+func CreateUser(db *gorm.DB, user *User) error {
+	return db.Create(user).Error
+}
+
+func FindUser(db *gorm.DB, id int64) (*User, error) {
+	user := new(User)
+	user.ID = id
+	err := db.First(&amp;user).Error
+	return user, err
+}
+</code></pre>
+<p>執行出來的結果如果顯示像<code>2020/09/08 23:59:42 查詢到 User 為 &amp;{1 test test}</code>代表成功查詢了，我們可以透過任何資料庫管理工具查看結果是否正確。</p>
+<p>更多語法可以參考<code>gorm</code>的<a href="https://gorm.io/">官方文件</a>。</p>
+<h2 id="小結"><a class="header" href="#小結">小結</a></h2>
+<p>從今天的範例可以看出，使用 orm 可以讓我們的程式更為簡潔，而且單純使用物件的方式就可以與資料庫進行互動，讓我們有更多的精神 focus 在產品的開發上。</p>
+<p>在這幾天的文章中可以發現，許多的設定我們都把他寫在程式內，像是前幾天講到的建立網站的 port 以及今天資料庫的相關設定，這樣的方式並不好，在未來程式如果要真正的上線，勢必會放在不同的環境中，不可能針對每一個環境都重新修改程式，因此，明天就讓我們來聊聊<code>配置檔的處理</code>吧！</p>
+<h2 id="參考"><a class="header" href="#參考">參考</a></h2>
+<ul>
+<li><a href="http://blog.twbryce.com/what-is-orm/">http://blog.twbryce.com/what-is-orm/</a></li>
+<li><a href="https://ithelp.ithome.com.tw/articles/10207752">https://ithelp.ithome.com.tw/articles/10207752</a></li>
+<li><a href="https://gorm.io/index.html">https://gorm.io/index.html</a></li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="day-07.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="day-09.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="day-07.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="day-09.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
